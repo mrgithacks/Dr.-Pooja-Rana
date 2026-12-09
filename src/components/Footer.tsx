@@ -1,9 +1,9 @@
-import { BookOpen, FileText, GraduationCap, Linkedin, Mail } from 'lucide-react'
+import { BookOpen, FileText, Gamepad2, GraduationCap, Linkedin, Mail } from 'lucide-react'
 import { useLenis } from '@/context/LenisContext'
 
 interface FooterProps {
-  activeView: 'portfolio' | 'cv'
-  onSwitchView: (view: 'portfolio' | 'cv', scrollTarget?: string) => void
+  activeView: 'portfolio' | 'cv' | 'games'
+  onSwitchView: (view: 'portfolio' | 'cv' | 'games', scrollTarget?: string) => void
   onOpenInquiry: (track?: string) => void
 }
 
@@ -31,6 +31,17 @@ export function Footer({ activeView, onSwitchView, onOpenInquiry }: FooterProps)
         </span>
 
         <div className="flex items-center gap-2 sm:gap-3">
+          <button
+            type="button"
+            onClick={() => onSwitchView(activeView === 'games' ? 'portfolio' : 'games')}
+            aria-label="Time Pass Forensic Lab Games"
+            title="Time Pass Games"
+            className={`p-2.5 transition-colors ${
+              activeView === 'games' ? 'text-white' : 'text-white/50 hover:text-white'
+            }`}
+          >
+            <Gamepad2 size={18} strokeWidth={1.5} />
+          </button>
           <button
             type="button"
             onClick={() => onSwitchView(activeView === 'cv' ? 'portfolio' : 'cv')}

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { Suspense, lazy, useEffect, useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import { LenisProvider, useLenis } from '@/context/LenisContext'
 import { ShutterPreloader } from '@/components/ShutterPreloader'
@@ -17,10 +17,17 @@ import { PublicationsSection } from '@/components/PublicationsSection'
 import { EngagementSection } from '@/components/EngagementSection'
 import { TestimonialsSection } from '@/components/TestimonialsSection'
 import { ContactCTASection } from '@/components/ContactCTASection'
+import { GamePromoSection, type GameId } from '@/components/GamePromoSection'
 import { Footer } from '@/components/Footer'
 import { CVDossierView } from '@/components/CVDossierView'
 import { StudyModal } from '@/components/StudyModal'
 import { InquiryModal } from '@/components/InquiryModal'
+
+const GamesHubView = lazy(() =>
+  import('@/components/games/GamesHubView').then((m) => ({
+    default: m.GamesHubView,
+  })),
+)
 import type {
   DisciplineTag,
   PublicationCategory,
@@ -34,7 +41,8 @@ function PortfolioShell() {
   const [inquirySubject, setInquirySubject] = useState<string>(
     'General Academic / Forensic Inquiry',
   )
-  const [activeView, setActiveView] = useState<'portfolio' | 'cv'>('portfolio')
+  const [activeView, setActiveView] = useState<'portfolio' | 'cv' | 'games'>('portfolio')
+  const [activeGame, setActiveGame] = useState<GameId | null>(null)
   const [curtainState, setCurtainState] = useState<'idle' | 'entering' | 'exiting'>('idle')
   const [curtainLabel, setCurtainLabel] = useState('CURRICULUM VITAE')
   const [researchCategory, setResearchCategory] = useState<ResearchCategory>('All')
@@ -56,9 +64,16 @@ function PortfolioShell() {
     setInquiryOpen(true)
   }
 
-  const switchView = (targetView: 'portfolio' | 'cv', scrollTarget?: string) => {
+  const switchView = (
+    targetView: 'portfolio' | 'cv' | 'games',
+    scrollTarget?: string,
+    targetGame: GameId | null = null,
+  ) => {
     if (curtainState !== 'idle') return
     if (targetView === activeView && !scrollTarget) {
+      if (targetView === 'games') {
+        setActiveGame(targetGame)
+      }
       scrollTo(0)
       return
     }
@@ -68,11 +83,20 @@ function PortfolioShell() {
     }
 
     setCurtainLabel(
-      targetView === 'cv' ? 'CURRICULUM VITAE · DOSSIER' : 'PORTFOLIO MONOGRAPH',
+      targetView === 'cv'
+        ? 'CURRICULUM VITAE · DOSSIER'
+        : targetView === 'games'
+          ? 'FORENSIC CASE LAB · SIMULATIONS'
+          : 'PORTFOLIO MONOGRAPH',
     )
     setCurtainState('entering')
 
     window.setTimeout(() => {
+      if (targetView === 'games') {
+        setActiveGame(targetGame)
+      } else {
+        setActiveGame(null)
+      }
       setActiveView(targetView)
       window.scrollTo(0, 0)
       scrollTo(0, { immediate: true })
@@ -151,6 +175,31 @@ function PortfolioShell() {
               onOpenInquiry={openInquiry}
             />
           </motion.main>
+        ) : activeView === 'games' ? (
+          <motion.main
+            key="games-lab-view"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.28, ease: 'easeInOut' }}
+          >
+            <Suspense
+              fallback={
+                <div className="min-h-screen bg-black text-white flex flex-col items-center justify-center gap-4">
+                  <div className="w-8 h-8 border border-white/25 border-t-white rounded-full animate-spin" />
+                  <p className="text-[11px] font-mono uppercase tracking-[0.26em] text-white/60">
+                    Initializing Forensic Case Lab…
+                  </p>
+                </div>
+              }
+            >
+              <GamesHubView
+                activeGame={activeGame}
+                onSelectGame={(game) => setActiveGame(game)}
+                onBackToPortfolio={() => switchView('portfolio')}
+              />
+            </Suspense>
+          </motion.main>
         ) : (
           <motion.main
             key="portfolio-main"
@@ -186,6 +235,9 @@ function PortfolioShell() {
             <ContactCTASection
               onOpenInquiry={openInquiry}
               onOpenCV={() => switchView('cv')}
+            />
+            <GamePromoSection
+              onOpenGames={(gameId) => switchView('games', undefined, gameId ?? null)}
             />
           </motion.main>
         )}

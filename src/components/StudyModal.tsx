@@ -24,7 +24,7 @@ export function StudyModal({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-4xl border-white/20 bg-black p-0 overflow-y-auto md:overflow-hidden">
+      <DialogContent className="max-w-4xl border-white/20 bg-black p-0 overflow-y-auto max-h-[90dvh]">
         <div className="grid grid-cols-1 md:grid-cols-2">
           <div className="relative bg-neutral-950 h-64 sm:h-72 md:h-auto md:min-h-[460px] overflow-hidden border-b md:border-b-0 md:border-r border-white/15">
             <img

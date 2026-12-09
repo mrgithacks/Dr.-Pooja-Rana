@@ -1,4 +1,4 @@
-import { useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { motion, useScroll, useTransform } from 'motion/react'
 import { ArrowUpRight, FlaskConical, Microscope, Move, Scale } from 'lucide-react'
 import {
@@ -33,15 +33,25 @@ interface SpecialtiesSectionProps {
 
 export function SpecialtiesSection({ onSelectTag }: SpecialtiesSectionProps) {
   const sectionRef = useRef<HTMLElement>(null)
+  const [isDesktop, setIsDesktop] = useState(false)
+
+  useEffect(() => {
+    const mq = window.matchMedia('(min-width: 1024px)')
+    const sync = () => setIsDesktop(mq.matches)
+    sync()
+    mq.addEventListener('change', sync)
+    return () => mq.removeEventListener('change', sync)
+  }, [])
+
   const { scrollYProgress } = useScroll({
     target: sectionRef,
     offset: ['start end', 'end start'],
   })
 
-  // Differential scroll-driven column motion (pure GPU translateY)
-  const leftCardY = useTransform(scrollYProgress, [0, 0.5, 1], [28, 0, -14])
-  const rightCardAY = useTransform(scrollYProgress, [0, 0.5, 1], [48, 0, -22])
-  const rightCardBY = useTransform(scrollYProgress, [0, 0.5, 1], [68, 0, -30])
+  // Differential scroll-driven column motion (enabled on desktop multi-column layout only)
+  const leftCardY = useTransform(scrollYProgress, [0, 0.5, 1], [24, 0, -12])
+  const rightCardAY = useTransform(scrollYProgress, [0, 0.5, 1], [40, 0, -20])
+  const rightCardBY = useTransform(scrollYProgress, [0, 0.5, 1], [56, 0, -28])
 
   const [primary, secondaryA, secondaryB] = DISCIPLINES
 
@@ -163,12 +173,12 @@ export function SpecialtiesSection({ onSelectTag }: SpecialtiesSectionProps) {
       {/* Scroll-Driven Differential Bento Cards */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
         <motion.div
-          style={{ y: leftCardY }}
-          initial={{ opacity: 0, x: -24 }}
-          whileInView={{ opacity: 1, x: 0 }}
+          style={isDesktop ? { y: leftCardY } : undefined}
+          initial={{ opacity: 0, y: 18 }}
+          whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.15 }}
-          transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
-          className="lg:col-span-7 will-change-transform"
+          transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+          className="lg:col-span-7"
         >
           <SpotlightCard
             shape="beam"
@@ -189,12 +199,12 @@ export function SpecialtiesSection({ onSelectTag }: SpecialtiesSectionProps) {
           {rightCards.map(({ item, yStyle, delay }) => (
             <motion.div
               key={item.id}
-              style={{ y: yStyle }}
-              initial={{ opacity: 0, x: 24 }}
-              whileInView={{ opacity: 1, x: 0 }}
+              style={isDesktop ? { y: yStyle } : undefined}
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, amount: 0.15 }}
-              transition={{ duration: 0.7, delay, ease: [0.22, 1, 0.36, 1] }}
-              className="flex-1 will-change-transform"
+              transition={{ duration: 0.6, delay, ease: [0.22, 1, 0.36, 1] }}
+              className="flex-1"
             >
               <SpotlightCard
                 shape="circle"

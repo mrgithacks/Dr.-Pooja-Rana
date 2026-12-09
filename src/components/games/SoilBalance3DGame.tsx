@@ -1,0 +1,622 @@
+import { useEffect, useRef, useState } from 'react'
+import * as THREE from 'three'
+import { Droplet, RotateCw, Scale, Sparkles } from 'lucide-react'
+
+interface SoilBalance3DGameProps {
+  onComplete: (score: number, detail: string) => void
+  onBackToHub: () => void
+}
+
+type Stage3D = 'balance' | 'column' | 'done'
+
+const WEIGHT_OPTIONS = [10, 25, 50, 100] as const
+const POSSIBLE_TARGETS = [85, 110, 135, 160] as const
+
+export function SoilBalance3DGame({ onComplete, onBackToHub }: SoilBalance3DGameProps) {
+  const mountRef = useRef<HTMLDivElement>(null)
+  const [stage, setStage] = useState<Stage3D>('balance')
+  const [targetMg, setTargetMg] = useState<number>(
+    () => POSSIBLE_TARGETS[Math.floor(Math.random() * POSSIBLE_TARGETS.length)],
+  )
+  const [placedWeights, setPlacedWeights] = useState<number[]>([])
+  const [flowRate, setFlowRate] = useState(50)
+  const [pouring, setPouring] = useState(false)
+  const [layerProgress, setLayerProgress] = useState(0) // 0 to 100
+  const [grainsDropped, setGrainsDropped] = useState(false)
+  const [turbidityPenalty, setTurbidityPenalty] = useState(0)
+  const [statusMsg, setStatusMsg] = useState(
+    'Add calibrated 3D micro-weights to the right pan until beam reaches 0.000 g equilibrium.',
+  )
+
+  const currentMassMg = placedWeights.reduce((sum, w) => sum + w, 0)
+  const massDeltaMg = targetMg - currentMassMg
+  const isEquilibrium = massDeltaMg === 0
+
+  const stateRef = useRef({
+    stage,
+    massDeltaMg,
+    placedWeights,
+    layerProgress,
+    pouring,
+    flowRate,
+    grainsDropped,
+  })
+  stateRef.current = {
+    stage,
+    massDeltaMg,
+    placedWeights,
+    layerProgress,
+    pouring,
+    flowRate,
+    grainsDropped,
+  }
+
+  // Pouring gradient loop in Stage 2
+  useEffect(() => {
+    if (!pouring || stage !== 'column') return
+    let last = performance.now()
+    let raf = 0
+
+    const stepPour = (now: number) => {
+      const dt = (now - last) / 1000
+      last = now
+      const inLaminarBand = flowRate >= 35 && flowRate <= 65
+
+      if (!inLaminarBand) {
+        setTurbidityPenalty((p) => p + dt * 18)
+      }
+
+      setLayerProgress((prev) => {
+        const speed = inLaminarBand ? 24 : 34
+        const next = Math.min(100, prev + dt * speed)
+        if (next >= 100) {
+          setPouring(false)
+          setStatusMsg(
+            'Gradient column stratified! Tap Drop Evidence Grains to test neutral buoyancy.',
+          )
+        }
+        return next
+      })
+
+      raf = requestAnimationFrame(stepPour)
+    }
+
+    raf = requestAnimationFrame(stepPour)
+    return () => cancelAnimationFrame(raf)
+  }, [pouring, stage, flowRate])
+
+  // Three.js 3D Scene
+  useEffect(() => {
+    const container = mountRef.current
+    if (!container) return
+
+    let renderer: THREE.WebGLRenderer
+    try {
+      renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true })
+    } catch {
+      return
+    }
+
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5))
+    renderer.setClearColor(0x040404, 1)
+    const canvas = renderer.domElement
+    canvas.className = 'w-full h-full block'
+    container.appendChild(canvas)
+
+    const scene = new THREE.Scene()
+    const camera = new THREE.PerspectiveCamera(34, 1, 0.1, 100)
+    camera.position.set(0, 2.2, 7.6)
+    camera.lookAt(0, 0.4, 0)
+
+    const ambient = new THREE.AmbientLight(0xffffff, 0.45)
+    const key = new THREE.DirectionalLight(0xffffff, 1.5)
+    key.position.set(-4, 6, 5)
+    const rim = new THREE.DirectionalLight(0xffffff, 0.65)
+    rim.position.set(4, 2, -3)
+    scene.add(ambient, key, rim)
+
+    // Slate bench plane
+    const bench = new THREE.Mesh(
+      new THREE.BoxGeometry(10, 0.2, 5),
+      new THREE.MeshStandardMaterial({ color: 0x0d0d0d, roughness: 0.85 }),
+    )
+    bench.position.y = -1.25
+    scene.add(bench)
+
+    // --- STAGE 1: 3D ANALYTICAL BALANCE ---
+    const balanceGroup = new THREE.Group()
+    scene.add(balanceGroup)
+
+    const chromeMat = new THREE.MeshStandardMaterial({
+      color: 0xd4d4d8,
+      metalness: 0.85,
+      roughness: 0.25,
+    })
+    const graphiteMat = new THREE.MeshStandardMaterial({
+      color: 0x262626,
+      metalness: 0.6,
+      roughness: 0.4,
+    })
+
+    const pillar = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.16, 2.5, 24), graphiteMat)
+    pillar.position.y = 0.05
+    const basePlate = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.14, 1.5), graphiteMat)
+    basePlate.position.y = -1.1
+    balanceGroup.add(pillar, basePlate)
+
+    // Pivoting beam
+    const beamPivot = new THREE.Group()
+    beamPivot.position.y = 1.25
+    balanceGroup.add(beamPivot)
+
+    const beamBar = new THREE.Mesh(new THREE.BoxGeometry(3.6, 0.09, 0.14), chromeMat)
+    beamPivot.add(beamBar)
+
+    const fulcrumNeedle = new THREE.Mesh(new THREE.ConeGeometry(0.06, 0.65, 16), chromeMat)
+    fulcrumNeedle.rotation.z = Math.PI
+    fulcrumNeedle.position.y = -0.35
+    beamPivot.add(fulcrumNeedle)
+
+    // Left Pan & Specimen
+    const leftPanGroup = new THREE.Group()
+    leftPanGroup.position.set(-1.65, 0, 0)
+    beamPivot.add(leftPanGroup)
+
+    const rodL = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 1.15, 10), chromeMat)
+    rodL.position.y = -0.58
+    const panL = new THREE.Mesh(new THREE.CylinderGeometry(0.65, 0.55, 0.06, 28), chromeMat)
+    panL.position.y = -1.18
+    const soilChunk = new THREE.Mesh(
+      new THREE.DodecahedronGeometry(0.28, 0),
+      new THREE.MeshStandardMaterial({ color: 0xa3a3a3, roughness: 0.9 }),
+    )
+    soilChunk.position.y = -0.92
+    leftPanGroup.add(rodL, panL, soilChunk)
+
+    // Right Pan & Dynamic Calibration Weight Stack
+    const rightPanGroup = new THREE.Group()
+    rightPanGroup.position.set(1.65, 0, 0)
+    beamPivot.add(rightPanGroup)
+
+    const rodR = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 1.15, 10), chromeMat)
+    rodR.position.y = -0.58
+    const panR = new THREE.Mesh(new THREE.CylinderGeometry(0.65, 0.55, 0.06, 28), chromeMat)
+    panR.position.y = -1.18
+    const weightsStackGroup = new THREE.Group()
+    weightsStackGroup.position.y = -1.12
+    rightPanGroup.add(rodR, panR, weightsStackGroup)
+
+    // --- STAGE 2: 3D GRADIENT DENSITY COLUMN ---
+    const columnGroup = new THREE.Group()
+    columnGroup.visible = false
+    scene.add(columnGroup)
+
+    const glassCyl = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.62, 0.62, 3.2, 32, 1, true),
+      new THREE.MeshStandardMaterial({
+        color: 0xffffff,
+        transparent: true,
+        opacity: 0.2,
+        roughness: 0.1,
+        metalness: 0.2,
+        side: THREE.DoubleSide,
+      }),
+    )
+    glassCyl.position.y = 0.45
+    const cylBase = new THREE.Mesh(new THREE.CylinderGeometry(0.85, 0.9, 0.14, 32), graphiteMat)
+    cylBase.position.y = -1.12
+    columnGroup.add(glassCyl, cylBase)
+
+    const stratumColors = [0x262626, 0x525252, 0x858585, 0xd4d4d4]
+    const strataMeshes = stratumColors.map((col, idx) => {
+      const m = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.58, 0.58, 0.72, 28),
+        new THREE.MeshStandardMaterial({
+          color: col,
+          transparent: true,
+          opacity: 0.72,
+          roughness: 0.25,
+        }),
+      )
+      m.position.y = -0.7 + idx * 0.72
+      m.scale.y = 0.001
+      m.visible = false
+      columnGroup.add(m)
+      return m
+    })
+
+    // 3 Soil evidence grains sinking into neutral buoyancy
+    const grainTargetsY = [-0.72, 0.02, 0.02] // Grain 0 (Evidence) & Grain 2 (Zone B) settle at identical band!
+    const grains = [-0.22, 0, 0.22].map((gx) => {
+      const g = new THREE.Mesh(
+        new THREE.OctahedronGeometry(0.085, 0),
+        new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0x333333 }),
+      )
+      g.position.set(gx, 2.2, 0)
+      g.visible = false
+      columnGroup.add(g)
+      return g
+    })
+
+    const resize = () => {
+      const w = Math.max(1, container.clientWidth)
+      const h = Math.max(1, container.clientHeight)
+      renderer.setSize(w, h, false)
+      camera.aspect = w / h
+      camera.updateProjectionMatrix()
+    }
+    const ro = new ResizeObserver(resize)
+    ro.observe(container)
+    resize()
+
+    let beamAngle = 0
+    let beamVel = 0
+    let lastCount = -1
+    let lastDropState = false
+    let dropTime = 0
+    let orbitYaw = 0
+    let orbitPitch = 0
+    let dragging = false
+    let lastPtrX = 0
+    let lastPtrY = 0
+    let last = performance.now()
+    let raf = 0
+
+    const onDown = (e: PointerEvent) => {
+      canvas.setPointerCapture(e.pointerId)
+      dragging = true
+      lastPtrX = e.clientX
+      lastPtrY = e.clientY
+    }
+    const onMove = (e: PointerEvent) => {
+      if (!dragging) return
+      orbitYaw = Math.max(-0.9, Math.min(0.9, orbitYaw + (e.clientX - lastPtrX) * 0.008))
+      orbitPitch = Math.max(-0.4, Math.min(0.6, orbitPitch + (e.clientY - lastPtrY) * 0.006))
+      lastPtrX = e.clientX
+      lastPtrY = e.clientY
+    }
+    const onUp = (e: PointerEvent) => {
+      dragging = false
+      if (canvas.hasPointerCapture(e.pointerId)) {
+        canvas.releasePointerCapture(e.pointerId)
+      }
+    }
+
+    canvas.addEventListener('pointerdown', onDown)
+    canvas.addEventListener('pointermove', onMove)
+    canvas.addEventListener('pointerup', onUp)
+    canvas.addEventListener('pointercancel', onUp)
+
+    const animate = (now: number) => {
+      if (document.hidden) {
+        last = now
+        raf = requestAnimationFrame(animate)
+        return
+      }
+      const dt = Math.min(0.04, (now - last) / 1000)
+      last = now
+      const s = stateRef.current
+
+      camera.position.x = Math.sin(orbitYaw) * 7.6
+      camera.position.z = Math.cos(orbitYaw) * 7.6
+      camera.position.y = 2.2 + orbitPitch * 2.4
+      camera.lookAt(0, 0.4, 0)
+
+      balanceGroup.visible = s.stage === 'balance'
+      columnGroup.visible = s.stage === 'column' || s.stage === 'done'
+
+      if (s.stage === 'balance') {
+        // Update 3D discs on right pan if weight count changed
+        if (s.placedWeights.length !== lastCount) {
+          lastCount = s.placedWeights.length
+          while (weightsStackGroup.children.length > 0) {
+            const child = weightsStackGroup.children.pop()!
+            weightsStackGroup.remove(child)
+          }
+          let curY = 0
+          s.placedWeights.forEach((w, idx) => {
+            const radius = 0.12 + (w / 100) * 0.2
+            const h = 0.06 + (w / 100) * 0.04
+            const disc = new THREE.Mesh(
+              new THREE.CylinderGeometry(radius, radius, h, 20),
+              chromeMat,
+            )
+            disc.position.set(((idx % 2) - 0.5) * 0.16, curY + h / 2, 0)
+            curY += h + 0.005
+            weightsStackGroup.add(disc)
+          })
+        }
+
+        // Damped spring beam physics
+        const targetAngle = Math.max(-0.28, Math.min(0.28, s.massDeltaMg * 0.0032))
+        const accel = (targetAngle - beamAngle) * 28 - beamVel * 5.2
+        beamVel += accel * dt
+        beamAngle += beamVel * dt
+
+        beamPivot.rotation.z = beamAngle
+        leftPanGroup.rotation.z = -beamAngle
+        rightPanGroup.rotation.z = -beamAngle
+        soilChunk.rotation.y += dt * 0.35
+      } else {
+        // Animate liquid gradient layers & soil grains
+        const pct = s.layerProgress / 100
+        strataMeshes.forEach((mesh, idx) => {
+          const start = idx * 0.25
+          const local = Math.max(0, Math.min(1, (pct - start) / 0.25))
+          mesh.visible = local > 0.01
+          mesh.scale.y = Math.max(0.001, local)
+        })
+
+        if (s.grainsDropped && !lastDropState) {
+          lastDropState = true
+          dropTime = 0
+        }
+        if (!s.grainsDropped) {
+          lastDropState = false
+          grains.forEach((g) => {
+            g.visible = false
+            g.position.y = 2.1
+          })
+        } else {
+          dropTime += dt
+          grains.forEach((g, idx) => {
+            g.visible = true
+            const targetY = grainTargetsY[idx]
+            const settle = targetY + Math.sin(dropTime * 4 + idx) * Math.exp(-dropTime * 1.4) * 0.18
+            g.position.y += (settle - g.position.y) * Math.min(1, dt * 4)
+            g.rotation.y += dt * 1.1
+          })
+        }
+
+        columnGroup.rotation.y = Math.sin(now * 0.0004) * 0.18
+      }
+
+      renderer.render(scene, camera)
+      raf = requestAnimationFrame(animate)
+    }
+
+    raf = requestAnimationFrame(animate)
+
+    return () => {
+      cancelAnimationFrame(raf)
+      ro.disconnect()
+      canvas.removeEventListener('pointerdown', onDown)
+      canvas.removeEventListener('pointermove', onMove)
+      canvas.removeEventListener('pointerup', onUp)
+      canvas.removeEventListener('pointercancel', onUp)
+      scene.traverse((obj) => {
+        if (obj instanceof THREE.Mesh) {
+          obj.geometry?.dispose()
+          if (Array.isArray(obj.material)) {
+            obj.material.forEach((m) => m.dispose())
+          } else {
+            obj.material?.dispose()
+          }
+        }
+      })
+      renderer.dispose()
+      if (canvas.parentNode) canvas.parentNode.removeChild(canvas)
+    }
+  }, [])
+
+  const addWeight = (mg: number) => {
+    if (stage !== 'balance') return
+    setPlacedWeights((prev) => [...prev, mg])
+  }
+
+  const removeLastWeight = () => {
+    if (stage !== 'balance') return
+    setPlacedWeights((prev) => prev.slice(0, -1))
+  }
+
+  const handleLockEquilibrium = () => {
+    if (!isEquilibrium) {
+      setStatusMsg(
+        `Imbalance remaining: ${massDeltaMg > 0 ? `+${massDeltaMg}` : massDeltaMg} mg. Balance pans to 0 mg!`,
+      )
+      return
+    }
+    setStage('column')
+    setStatusMsg(
+      'Equilibrium locked! Hold Pour Gradient inside the 35–65% laminar band to stratify the 3D column.',
+    )
+  }
+
+  const handleDropGrains = () => {
+    if (layerProgress < 100 || grainsDropped) return
+    setGrainsDropped(true)
+    const precision = Math.max(72, Math.round(100 - turbidityPenalty))
+    setStage('done')
+    setStatusMsg(
+      `Neutral buoyancy settled! Evidence specimen matched Zone B stratum at 2.60 g/cm³ (${precision}% laminar clarity).`,
+    )
+    onComplete(precision, `${targetMg} mg Balanced · ${precision}% Column Clarity`)
+  }
+
+  const resetGame = () => {
+    const nextTarget = POSSIBLE_TARGETS[Math.floor(Math.random() * POSSIBLE_TARGETS.length)]
+    setTargetMg(nextTarget)
+    setPlacedWeights([])
+    setStage('balance')
+    setLayerProgress(0)
+    setPouring(false)
+    setGrainsDropped(false)
+    setTurbidityPenalty(0)
+    setStatusMsg(
+      'New unknown soil specimen mounted. Add calibrated 3D micro-weights to reach 0.000 g delta.',
+    )
+  }
+
+  return (
+    <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+      {/* Left: Real-Time Three.js 3D Stage */}
+      <div className="lg:col-span-7 border border-white/15 bg-[#040404] relative min-h-[300px] sm:min-h-[430px] overflow-hidden">
+        <div ref={mountRef} className="w-full h-[300px] sm:h-[430px] touch-none cursor-grab active:cursor-grabbing" />
+        <div className="pointer-events-none absolute top-4 left-4 right-4 flex justify-between gap-2 font-mono text-[0.58rem] sm:text-[0.62rem] tracking-[0.16em] sm:tracking-[0.22em] uppercase text-white/50">
+          <span className="truncate">
+            {stage === 'balance' ? '3D ANALYTICAL PAN BALANCE' : '3D DENSITY-GRADIENT COLUMN'}
+          </span>
+          <span className="shrink-0">DRAG 3D · WEBGL</span>
+        </div>
+      </div>
+
+      {/* Right: 3D Lab Controls */}
+      <div className="lg:col-span-5 border border-white/15 bg-[#050505] p-6 sm:p-8 flex flex-col justify-between gap-6">
+        <div className="space-y-5">
+          <div className="flex items-center justify-between border-b border-white/10 pb-4">
+            <div>
+              <p className="font-mono text-[0.62rem] tracking-[0.22em] uppercase text-white/45">
+                {stage === 'balance' ? 'PHASE 01 · GRAVIMETRIC' : 'PHASE 02 · PEDOLOGY'}
+              </p>
+              <h2 className="font-serif italic text-2xl sm:text-3xl text-white">
+                {stage === 'balance' ? 'Equilibrium Lock' : 'Soil Density Column'}
+              </h2>
+            </div>
+            <Scale size={20} className="text-white/50" />
+          </div>
+
+          <p className="font-sans font-light text-xs sm:text-sm text-white/75 bg-black border border-white/10 p-3.5 leading-relaxed">
+            {statusMsg}
+          </p>
+
+          {stage === 'balance' ? (
+            <div className="space-y-5">
+              <div className="grid grid-cols-3 gap-2 border border-white/15 bg-black p-3 font-mono text-center">
+                <div>
+                  <span className="block text-[0.58rem] text-white/40 uppercase">Target</span>
+                  <span className="text-sm text-white">{targetMg} mg</span>
+                </div>
+                <div>
+                  <span className="block text-[0.58rem] text-white/40 uppercase">Right Pan</span>
+                  <span className="text-sm text-white">{currentMassMg} mg</span>
+                </div>
+                <div>
+                  <span className="block text-[0.58rem] text-white/40 uppercase">Delta</span>
+                  <span className={`text-sm ${isEquilibrium ? 'text-white font-bold' : 'text-white/60'}`}>
+                    {massDeltaMg > 0 ? `+${massDeltaMg}` : massDeltaMg} mg
+                  </span>
+                </div>
+              </div>
+
+              <div className="space-y-2">
+                <p className="font-mono text-[0.62rem] tracking-[0.2em] uppercase text-white/45">
+                  Tap 3D Calibration Micro-Weights to Add
+                </p>
+                <div className="grid grid-cols-4 gap-2">
+                  {WEIGHT_OPTIONS.map((w) => (
+                    <button
+                      key={w}
+                      type="button"
+                      onClick={() => addWeight(w)}
+                      className="border border-white/25 bg-black hover:bg-white hover:text-black py-3 font-mono text-xs transition-colors"
+                    >
+                      +{w}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div className="flex gap-2">
+                <button
+                  type="button"
+                  disabled={!isEquilibrium}
+                  onClick={handleLockEquilibrium}
+                  className="flex-1 bg-white text-black py-3.5 font-sans text-xs tracking-[0.18em] uppercase disabled:opacity-30 hover:bg-white/90 transition-colors"
+                >
+                  Lock Equilibrium →
+                </button>
+                <button
+                  type="button"
+                  disabled={placedWeights.length === 0}
+                  onClick={removeLastWeight}
+                  className="border border-white/25 px-4 py-3.5 font-mono text-xs uppercase text-white/70 hover:border-white hover:text-white disabled:opacity-30"
+                >
+                  Undo
+                </button>
+              </div>
+            </div>
+          ) : (
+            <div className="space-y-5">
+              <div className="space-y-2">
+                <div className="flex justify-between font-mono text-xs uppercase text-white/65">
+                  <span>Laminar Pour Throttle (35–65%)</span>
+                  <span className={flowRate >= 35 && flowRate <= 65 ? 'text-white' : 'text-white/50'}>
+                    {flowRate}%
+                  </span>
+                </div>
+                <input
+                  type="range"
+                  min={10}
+                  max={100}
+                  value={flowRate}
+                  disabled={layerProgress >= 100}
+                  onChange={(e) => setFlowRate(parseInt(e.target.value, 10))}
+                  className="w-full accent-white cursor-pointer"
+                />
+                <div className="h-1.5 w-full bg-white/10 overflow-hidden">
+                  <div
+                    className="h-full bg-white transition-all duration-100"
+                    style={{ width: `${layerProgress}%` }}
+                  />
+                </div>
+                <p className="font-mono text-[0.62rem] text-white/45 uppercase">
+                  Column Stratification: {Math.round(layerProgress)}%
+                </p>
+              </div>
+
+              <div className="flex flex-wrap gap-3">
+                {layerProgress < 100 ? (
+                  <button
+                    type="button"
+                    onPointerDown={() => setPouring(true)}
+                    onPointerUp={() => setPouring(false)}
+                    onPointerLeave={() => setPouring(false)}
+                    onPointerCancel={() => setPouring(false)}
+                    className="flex-1 select-none touch-none inline-flex items-center justify-center gap-2 bg-white text-black py-4 px-5 font-sans text-xs tracking-[0.18em] uppercase"
+                  >
+                    <Droplet size={15} />
+                    <span>{pouring ? 'Pouring Strata…' : 'Hold to Pour Gradient'}</span>
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    disabled={grainsDropped}
+                    onClick={handleDropGrains}
+                    className="flex-1 bg-white text-black py-4 px-5 font-sans text-xs tracking-[0.18em] uppercase disabled:opacity-40"
+                  >
+                    {grainsDropped ? 'Buoyancy Matched ✓' : 'Drop Evidence Grains'}
+                  </button>
+                )}
+
+                <button
+                  type="button"
+                  onClick={resetGame}
+                  className="border border-white/25 p-4 text-white/70 hover:border-white hover:text-white"
+                  aria-label="Reset 3D lab"
+                >
+                  <RotateCw size={15} />
+                </button>
+              </div>
+            </div>
+          )}
+        </div>
+
+        {stage === 'done' && (
+          <div className="border border-white bg-black p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="flex items-center gap-2 text-white">
+              <Sparkles size={16} />
+              <span className="font-serif italic text-base">3D Case Verified</span>
+            </div>
+            <button
+              type="button"
+              onClick={onBackToHub}
+              className="bg-white text-black px-4 py-2 font-sans text-[0.68rem] tracking-[0.18em] uppercase"
+            >
+              All Lab Games →
+            </button>
+          </div>
+        )}
+      </div>
+    </div>
+  )
+}

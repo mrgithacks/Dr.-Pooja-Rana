@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
-import { Menu, X } from 'lucide-react'
+import { FlaskConical, Menu, X } from 'lucide-react'
 import { useLenis } from '@/context/LenisContext'
 import { Magnetic } from '@/components/Magnetic'
 
@@ -14,8 +14,8 @@ const NAV_LINKS = [
 ]
 
 interface NavbarProps {
-  activeView: 'portfolio' | 'cv'
-  onSwitchView: (view: 'portfolio' | 'cv', scrollTarget?: string) => void
+  activeView: 'portfolio' | 'cv' | 'games'
+  onSwitchView: (view: 'portfolio' | 'cv' | 'games', scrollTarget?: string) => void
   onOpenInquiry: (track?: string) => void
   onHiddenChange?: (hidden: boolean) => void
 }
@@ -40,7 +40,7 @@ export function Navbar({
 
       setScrolled(currentY > 80)
 
-      if (activeView === 'cv' || currentY < 100) {
+      if (activeView !== 'portfolio' || currentY < 100) {
         setHidden(false)
         onHiddenChange?.(false)
       } else if (delta > 8 && currentY > 110) {
@@ -90,14 +90,14 @@ export function Navbar({
         className={`fixed top-0 left-0 right-0 z-40 transition-all duration-300 will-change-transform print:hidden ${
           hidden ? '-translate-y-full' : 'translate-y-0'
         } ${
-          scrolled || activeView === 'cv'
+          scrolled || activeView !== 'portfolio'
             ? 'bg-black/95 border-b border-white/10'
             : 'bg-transparent'
         }`}
       >
         <nav
           aria-label="Primary navigation"
-          className="px-5 sm:px-8 md:px-16 h-16 flex justify-between items-center"
+          className="px-5 sm:px-8 lg:px-10 xl:px-16 h-16 flex justify-between items-center gap-4"
         >
           <a
             href="#top"
@@ -109,12 +109,12 @@ export function Navbar({
                 scrollTo(0)
               }
             }}
-            className="font-sans font-light text-xs sm:text-sm tracking-[0.22em] sm:tracking-[0.25em] uppercase text-white hover:opacity-80 transition-opacity truncate"
+            className="font-sans font-light text-xs xl:text-sm tracking-[0.2em] xl:tracking-[0.25em] uppercase text-white hover:opacity-80 transition-opacity shrink-0"
           >
             DR. POOJA RANA
           </a>
 
-          <div className="hidden lg:flex items-center gap-7">
+          <div className="hidden lg:flex items-center gap-3.5 xl:gap-6">
             {NAV_LINKS.map((link) => (
               <a
                 key={link.href}
@@ -123,7 +123,7 @@ export function Navbar({
                   e.preventDefault()
                   handleLinkClick(link.href)
                 }}
-                className="font-sans font-normal uppercase text-xs tracking-[0.12em] text-white/70 hover:text-white transition-colors duration-200"
+                className="font-sans font-normal uppercase text-[11px] xl:text-xs tracking-[0.08em] xl:tracking-[0.12em] text-white/70 hover:text-white transition-colors duration-200 whitespace-nowrap"
               >
                 {link.label}
               </a>
@@ -132,8 +132,23 @@ export function Navbar({
             <Magnetic strength={2.5}>
               <button
                 type="button"
+                onClick={() => onSwitchView(activeView === 'games' ? 'portfolio' : 'games')}
+                className={`inline-flex items-center gap-1.5 font-sans font-normal uppercase text-[11px] xl:text-xs tracking-[0.1em] xl:tracking-[0.14em] transition-colors duration-200 py-1 whitespace-nowrap ${
+                  activeView === 'games'
+                    ? 'text-white underline underline-offset-4'
+                    : 'text-white/75 hover:text-white'
+                }`}
+              >
+                <FlaskConical className="w-3.5 h-3.5 opacity-80" />
+                <span>{activeView === 'games' ? 'Portfolio' : 'Lab Games'}</span>
+              </button>
+            </Magnetic>
+
+            <Magnetic strength={2.5}>
+              <button
+                type="button"
                 onClick={() => onSwitchView(activeView === 'cv' ? 'portfolio' : 'cv')}
-                className={`font-sans font-normal uppercase text-xs tracking-[0.14em] transition-colors duration-200 py-1 ${
+                className={`font-sans font-normal uppercase text-[11px] xl:text-xs tracking-[0.1em] xl:tracking-[0.14em] transition-colors duration-200 py-1 whitespace-nowrap ${
                   activeView === 'cv'
                     ? 'text-white underline underline-offset-4'
                     : 'text-white/75 hover:text-white'
@@ -147,7 +162,7 @@ export function Navbar({
               <button
                 type="button"
                 onClick={() => onOpenInquiry('Academic & Forensic Inquiry')}
-                className="font-sans font-normal uppercase text-xs tracking-[0.15em] border border-white/30 px-4 py-2 text-white hover:bg-white hover:text-black transition-all duration-200"
+                className="font-sans font-normal uppercase text-[11px] xl:text-xs tracking-[0.12em] xl:tracking-[0.15em] border border-white/30 px-3 xl:px-4 py-2 text-white hover:bg-white hover:text-black transition-all duration-200 whitespace-nowrap"
               >
                 Correspond
               </button>
@@ -210,7 +225,21 @@ export function Navbar({
                 type="button"
                 initial={{ opacity: 0, x: 24 }}
                 animate={{ opacity: 1, x: 0 }}
-                transition={{ delay: 0.3, duration: 0.3 }}
+                transition={{ delay: 0.28, duration: 0.3 }}
+                onClick={() => {
+                  setMobileOpen(false)
+                  onSwitchView(activeView === 'games' ? 'portfolio' : 'games')
+                }}
+                className="text-left font-serif italic text-3xl sm:text-4xl text-white inline-flex items-center gap-3 underline underline-offset-8 decoration-white/30"
+              >
+                <FlaskConical className="w-6 h-6 text-white/75" />
+                <span>{activeView === 'games' ? 'Portfolio View' : 'Time Pass Games'}</span>
+              </motion.button>
+              <motion.button
+                type="button"
+                initial={{ opacity: 0, x: 24 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ delay: 0.32, duration: 0.3 }}
                 onClick={() => {
                   setMobileOpen(false)
                   onSwitchView(activeView === 'cv' ? 'portfolio' : 'cv')

@@ -207,6 +207,7 @@ interface FloatingLanyardProps {
 
 export function FloatingLanyard({ visibleOnView, navbarHidden }: FloatingLanyardProps) {
   const [scrolledPastHero, setScrolledPastHero] = useState(false)
+  const [isMobile, setIsMobile] = useState(false)
   const [minimized, setMinimized] = useState(false)
   const [resetSeed, setResetSeed] = useState(0)
   const [textures, setTextures] = useState<{
@@ -220,6 +221,14 @@ export function FloatingLanyard({ visibleOnView, navbarHidden }: FloatingLanyard
   })
 
   useEffect(() => {
+    const mq = window.matchMedia('(max-width: 639px)')
+    const sync = () => setIsMobile(mq.matches)
+    sync()
+    mq.addEventListener('change', sync)
+    return () => mq.removeEventListener('change', sync)
+  }, [])
+
+  useEffect(() => {
     const onScroll = () => {
       const next = window.scrollY > 240
       setScrolledPastHero((prev) => (prev === next ? prev : next))
@@ -231,6 +240,7 @@ export function FloatingLanyard({ visibleOnView, navbarHidden }: FloatingLanyard
 
   useEffect(() => {
     let active = true
+    let timeoutId = 0
 
     const generateAll = async () => {
       try {
@@ -263,10 +273,14 @@ export function FloatingLanyard({ visibleOnView, navbarHidden }: FloatingLanyard
       img.src = ABOUT_IMAGE
     }
 
-    generateAll()
+    // Defer PNG canvas generation slightly so initial Hero paint stays zero-jank
+    timeoutId = window.setTimeout(() => {
+      if (active) void generateAll()
+    }, 650)
 
     return () => {
       active = false
+      window.clearTimeout(timeoutId)
     }
   }, [])
 
@@ -332,7 +346,7 @@ export function FloatingLanyard({ visibleOnView, navbarHidden }: FloatingLanyard
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               transition={{ duration: 0.3 }}
-              className={`fixed right-0 sm:right-2 z-30 pointer-events-none transition-[top] duration-300 w-[235px] h-[360px] sm:w-[290px] sm:h-[440px] lg:w-[345px] lg:h-[520px] xl:w-[390px] xl:h-[575px] ${
+              className={`fixed right-0 sm:right-2 z-30 pointer-events-none transition-[top] duration-300 w-[154px] h-[238px] sm:w-[290px] sm:h-[440px] lg:w-[345px] lg:h-[520px] xl:w-[390px] xl:h-[575px] ${
                 navbarHidden ? 'top-0' : 'top-16'
               }`}
             >
@@ -350,7 +364,7 @@ export function FloatingLanyard({ visibleOnView, navbarHidden }: FloatingLanyard
                   cornerRadius={0.08}
                   strapWidth={0.86}
                   strapLength={0.18}
-                  size={0.68}
+                  size={isMobile ? 0.56 : 0.68}
                   anchor="center"
                   gravity={1}
                   damping={0.48}
