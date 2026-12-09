@@ -1,43 +1,37 @@
-import { useRef } from 'react'
-import { motion, useScroll, useTransform } from 'motion/react'
-import { ABOUT_IMAGE, ABOUT_PROFILE } from '@/data/portfolioData'
+import { useState } from 'react'
+import { AnimatePresence, motion } from 'motion/react'
+import { ArrowUpRight } from 'lucide-react'
+import { ABOUT_IMAGE, ABOUT_PROFILE, CV_DOSSIER } from '@/data/portfolioData'
+import { Magnetic } from '@/components/Magnetic'
 
-export function AboutSection() {
-  const sectionRef = useRef<HTMLElement>(null)
-  const { scrollYProgress } = useScroll({
-    target: sectionRef,
-    offset: ['start end', 'end start'],
-  })
+interface AboutSectionProps {
+  onOpenCV: () => void
+}
 
-  const portraitY = useTransform(scrollYProgress, [0, 1], ['-4%', '6%'])
+export function AboutSection({ onOpenCV }: AboutSectionProps) {
+  const [activeTab, setActiveTab] = useState<'biography' | 'timeline'>('biography')
 
   return (
     <section
       id="about"
-      ref={sectionRef}
-      className="py-16 sm:py-20 md:py-24 px-5 sm:px-8 md:px-16 bg-black border-t border-white/10"
+      className="py-16 sm:py-20 md:py-24 px-5 sm:px-8 md:px-16 bg-black"
     >
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-16 items-start">
-        <motion.div
-          initial={{ opacity: 0, y: 28, filter: 'blur(8px)' }}
-          whileInView={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
-          viewport={{ once: true, margin: '-80px' }}
-          transition={{ duration: 0.85, ease: [0.25, 0.46, 0.45, 0.94] }}
-          className="space-y-3 sm:space-y-4"
-        >
+        <div className="space-y-3 sm:space-y-4 lg:sticky lg:top-16">
           <div className="aspect-square w-full overflow-hidden border border-white/10 bg-neutral-950">
-            <motion.img
-              style={{ y: portraitY }}
+            <img
               src={ABOUT_IMAGE}
               alt="Dr. Pooja Rana in her analytical forensic toxicology laboratory"
-              className="w-full h-[116%] -mt-[8%] object-cover object-[center_18%] grayscale contrast-110 will-change-transform"
+              loading="eager"
+              decoding="async"
+              className="w-full h-full object-cover object-[center_16%] grayscale contrast-110"
             />
           </div>
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 text-[0.65rem] sm:text-[0.68rem] tracking-[0.2em] sm:tracking-[0.22em] uppercase text-white/40 pt-1">
             <span>Fig. 01 — Academic Portrait</span>
             <span>Forensic Science &amp; Toxicology Lab</span>
           </div>
-        </motion.div>
+        </div>
 
         <motion.div
           initial={{ opacity: 0, y: 28 }}
@@ -56,20 +50,91 @@ export function AboutSection() {
             {ABOUT_PROFILE.subtitle}
           </p>
 
-          <div className="space-y-5 sm:space-y-6">
-            {ABOUT_PROFILE.paragraphs.map((paragraph, index) => (
-              <p
-                key={index}
-                className="font-sans font-light text-[0.94rem] sm:text-base leading-[1.85] text-white/75"
-              >
-                {paragraph}
-              </p>
-            ))}
+          {/* Biography vs Academic Timeline Toggle */}
+          <div
+            role="tablist"
+            aria-label="About sections"
+            className="flex gap-6 border-b border-white/10 mb-7"
+          >
+            {(['biography', 'timeline'] as const).map((tab) => {
+              const active = activeTab === tab
+              return (
+                <button
+                  key={tab}
+                  role="tab"
+                  aria-selected={active}
+                  type="button"
+                  onClick={() => setActiveTab(tab)}
+                  className={`relative pb-3 font-sans text-xs tracking-[0.18em] uppercase transition-colors ${
+                    active ? 'text-white' : 'text-white/45 hover:text-white/80'
+                  }`}
+                >
+                  {tab === 'biography' ? 'Biography' : 'Academic Timeline'}
+                  {active && (
+                    <motion.span
+                      layoutId="aboutTabIndicator"
+                      className="absolute left-0 right-0 bottom-0 h-[1px] bg-white"
+                      transition={{ type: 'spring', stiffness: 320, damping: 28 }}
+                    />
+                  )}
+                </button>
+              )
+            })}
           </div>
 
-          <blockquote className="font-serif italic text-lg sm:text-xl leading-relaxed text-white/65 border-l-2 border-white/20 pl-4 sm:pl-5 my-7 sm:my-9">
-            {ABOUT_PROFILE.pullQuote}
-          </blockquote>
+          <AnimatePresence mode="wait">
+            {activeTab === 'biography' ? (
+              <motion.div
+                key="about-bio"
+                initial={{ opacity: 0, y: 12 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -12 }}
+                transition={{ duration: 0.25 }}
+              >
+                <div className="space-y-5 sm:space-y-6">
+                  {ABOUT_PROFILE.paragraphs.map((paragraph, index) => (
+                    <p
+                      key={index}
+                      className="font-sans font-light text-[0.94rem] sm:text-base leading-[1.85] text-white/75"
+                    >
+                      {paragraph}
+                    </p>
+                  ))}
+                </div>
+
+                <blockquote className="font-serif italic text-lg sm:text-xl leading-relaxed text-white/65 border-l-2 border-white/20 pl-4 sm:pl-5 my-7 sm:my-9">
+                  {ABOUT_PROFILE.pullQuote}
+                </blockquote>
+              </motion.div>
+            ) : (
+              <motion.div
+                key="about-timeline"
+                initial={{ opacity: 0, y: 12 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -12 }}
+                transition={{ duration: 0.25 }}
+                className="border-l border-white/20 pl-5 sm:pl-6 space-y-7 my-2 pb-4"
+              >
+                {ABOUT_PROFILE.timeline.map((milestone) => (
+                  <div key={milestone.period} className="relative">
+                    <span
+                      aria-hidden="true"
+                      className="absolute -left-[25px] sm:-left-[29px] top-1.5 w-2 h-2 rounded-full bg-white"
+                    />
+                    <p className="font-mono text-[0.68rem] tracking-[0.22em] uppercase text-white/45 mb-1">
+                      {milestone.period}
+                    </p>
+                    <h3 className="font-serif text-lg sm:text-xl text-white mb-1.5">
+                      {milestone.title}
+                    </h3>
+                    <p className="font-sans font-light text-sm text-white/65 leading-relaxed">
+                      {milestone.detail}
+                    </p>
+                  </div>
+                ))}
+              </motion.div>
+            )}
+          </AnimatePresence>
 
           <div className="border-t border-white/10 pt-6 grid grid-cols-1 sm:grid-cols-3 gap-6">
             {ABOUT_PROFILE.credentials.map((credential, idx) => (
@@ -83,8 +148,60 @@ export function AboutSection() {
               </div>
             ))}
           </div>
+
+          <div className="mt-8 pt-6 border-t border-white/10 flex flex-wrap items-center justify-between gap-4">
+            <span className="font-sans font-light text-[0.68rem] tracking-[0.22em] uppercase text-white/40">
+              Complete Academic Record
+            </span>
+            <Magnetic strength={3}>
+              <button
+                type="button"
+                onClick={onOpenCV}
+                className="inline-flex items-center gap-2 font-sans text-xs tracking-[0.2em] uppercase text-white border border-white/25 px-5 py-2.5 hover:bg-white hover:text-black transition-all"
+              >
+                <span>Open Full CV &amp; Dossier</span>
+                <ArrowUpRight size={14} />
+              </button>
+            </Magnetic>
+          </div>
         </motion.div>
       </div>
+
+      {/* Laboratory Clearance & Instrumentation Suite */}
+      <motion.div
+        initial={{ opacity: 0, y: 20 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true, margin: '-40px' }}
+        transition={{ duration: 0.65 }}
+        className="mt-16 lg:mt-20 pt-10 lg:pt-12 border-t border-white/10"
+      >
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
+          <div>
+            <p className="font-sans font-light text-[0.68rem] tracking-[0.28em] uppercase text-white/45 mb-2">
+              FACULTY APPOINTMENT &amp; INSTRUMENTATION SUITE
+            </p>
+            <h3 className="font-serif italic text-2xl sm:text-3xl text-white">
+              Laboratory Clearance &amp; Analytical Rigor
+            </h3>
+          </div>
+          <p className="font-sans font-light text-xs text-white/55 max-w-md leading-relaxed">
+            {CV_DOSSIER.appointment[0].institution}
+          </p>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-px bg-white/15 border border-white/15">
+          {CV_DOSSIER.instrumentation.map((item, idx) => (
+            <div key={item} className="bg-black p-5 flex items-start gap-3">
+              <span className="font-mono text-[0.65rem] text-white/35 mt-0.5">
+                0{idx + 1}
+              </span>
+              <span className="font-sans font-light text-xs sm:text-sm text-white/80 leading-relaxed">
+                {item}
+              </span>
+            </div>
+          ))}
+        </div>
+      </motion.div>
     </section>
   )
 }

@@ -1,32 +1,66 @@
 import { useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
-import { ChevronDown, BookOpen } from 'lucide-react'
-import { PUBLICATIONS } from '@/data/portfolioData'
+import { ArrowUpRight, BookOpen, Check, ChevronDown, Copy } from 'lucide-react'
+import {
+  PUBLICATIONS,
+  type PublicationCategory,
+  type PublicationItem,
+} from '@/data/portfolioData'
+import { ChromatogramTrace } from '@/components/ChromatogramTrace'
 
-const PUB_CATEGORIES = ['All', 'Toxicology', 'Trace Evidence', 'Analytical Chemistry'] as const
+const PUB_CATEGORIES: readonly PublicationCategory[] = [
+  'All',
+  'Toxicology',
+  'Trace Evidence',
+  'Analytical Chemistry',
+]
 
-export function PublicationsSection() {
-  const [filter, setFilter] = useState<(typeof PUB_CATEGORIES)[number]>('All')
+interface PublicationsSectionProps {
+  activeCategory: PublicationCategory
+  onCategoryChange: (category: PublicationCategory) => void
+}
+
+export function PublicationsSection({
+  activeCategory,
+  onCategoryChange,
+}: PublicationsSectionProps) {
   const [expandedId, setExpandedId] = useState<string | null>(PUBLICATIONS[0].id)
+  const [copiedId, setCopiedId] = useState<string | null>(null)
 
   const items =
-    filter === 'All'
+    activeCategory === 'All'
       ? PUBLICATIONS
-      : PUBLICATIONS.filter((pub) => pub.category === filter)
+      : PUBLICATIONS.filter((pub) => pub.category === activeCategory)
+
+  const handleCopyCitation = async (pub: PublicationItem) => {
+    const citation = `${pub.coAuthors} (${pub.year}). ${pub.title}. ${pub.journal}.`
+    try {
+      await navigator.clipboard.writeText(citation)
+      setCopiedId(pub.id)
+      window.setTimeout(() => setCopiedId((prev) => (prev === pub.id ? null : prev)), 2200)
+    } catch {
+      setCopiedId(pub.id)
+    }
+  }
 
   return (
     <section
       id="publications"
-      className="py-16 sm:py-20 md:py-24 px-5 sm:px-8 md:px-16 bg-black border-t border-white/10"
+      className="relative overflow-hidden py-16 sm:py-20 md:py-24 px-5 sm:px-8 md:px-16 bg-black"
     >
-      <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 md:gap-8 mb-10 md:mb-14">
+      <ChromatogramTrace className="absolute top-2 left-0 right-0 h-56 md:h-64" />
+
+      <div className="relative z-10 flex flex-col lg:flex-row lg:items-end justify-between gap-6 md:gap-8 mb-10 md:mb-14">
         <div>
           <p className="font-sans font-light text-xs tracking-[0.3em] uppercase text-white/50 mb-3 sm:mb-4">
             PEER-REVIEWED SCHOLARSHIP
           </p>
-          <h2 className="font-serif italic text-3xl sm:text-4xl md:text-5xl tracking-[-0.01em] text-white">
+          <h2 className="font-serif italic text-3xl sm:text-4xl md:text-5xl tracking-[-0.01em] text-white mb-3">
             Selected Publications
           </h2>
+          <p className="font-mono text-[0.68rem] tracking-[0.2em] uppercase text-white/40">
+            6 Peer-Reviewed Studies · 2008–2024 · Toxicology · Pedology · Diatoms · ICP-MS
+          </p>
         </div>
 
         <div
@@ -35,14 +69,14 @@ export function PublicationsSection() {
           className="flex flex-nowrap overflow-x-auto no-scrollbar gap-6 border-b border-white/10 -mx-5 px-5 sm:mx-0 sm:px-0 sm:flex-wrap"
         >
           {PUB_CATEGORIES.map((cat) => {
-            const active = filter === cat
+            const active = activeCategory === cat
             return (
               <button
                 key={cat}
                 role="tab"
                 aria-selected={active}
                 type="button"
-                onClick={() => setFilter(cat)}
+                onClick={() => onCategoryChange(cat)}
                 className={`relative shrink-0 whitespace-nowrap pb-3 pt-1 font-sans text-[0.72rem] tracking-[0.16em] uppercase transition-colors ${
                   active ? 'text-white' : 'text-white/45 hover:text-white/80'
                 }`}
@@ -61,9 +95,14 @@ export function PublicationsSection() {
         </div>
       </div>
 
-      <div className="border-t border-white/15">
+      <div className="relative z-10 border-t border-white/15">
         {items.map((pub, index) => {
           const isOpen = expandedId === pub.id
+          const isCopied = copiedId === pub.id
+          const scholarUrl = `https://scholar.google.com/scholar?q=${encodeURIComponent(
+            `${pub.title} Pooja Rana`,
+          )}`
+
           return (
             <motion.div
               key={pub.id}
@@ -71,16 +110,25 @@ export function PublicationsSection() {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, margin: '-40px' }}
               transition={{ duration: 0.55, delay: index * 0.06 }}
-              className="border-b border-white/15"
+              className="relative border-b border-white/15"
             >
+              {/* Active left accent bar */}
+              <motion.span
+                aria-hidden="true"
+                initial={false}
+                animate={{ scaleY: isOpen ? 1 : 0, opacity: isOpen ? 1 : 0 }}
+                transition={{ duration: 0.3, ease: 'easeOut' }}
+                className="absolute left-0 top-0 bottom-0 w-[2px] bg-white origin-top"
+              />
+
               <button
                 type="button"
                 aria-expanded={isOpen}
                 onClick={() => setExpandedId(isOpen ? null : pub.id)}
-                className="w-full py-6 sm:py-7 flex flex-col md:flex-row md:items-center justify-between gap-4 text-left group focus:outline-none"
+                className="w-full py-6 sm:py-7 pl-4 sm:pl-5 flex flex-col md:flex-row md:items-center justify-between gap-4 text-left group focus:outline-none"
               >
                 <div className="flex flex-col md:flex-row md:items-baseline gap-2.5 md:gap-10 flex-1 md:pr-4">
-                  <span className="font-sans font-light text-xs tracking-[0.25em] uppercase text-white/40 shrink-0 md:w-20">
+                  <span className="font-mono font-light text-xs tracking-[0.22em] uppercase text-white/45 shrink-0 md:w-20">
                     {pub.year}
                   </span>
                   <div className="space-y-1.5">
@@ -118,16 +166,51 @@ export function PublicationsSection() {
                     transition={{ duration: 0.35, ease: [0.25, 0.46, 0.45, 0.94] }}
                     className="overflow-hidden"
                   >
-                    <div className="pb-7 sm:pb-8 md:pl-[120px] md:pr-6 max-w-4xl">
-                      <div className="flex items-center gap-2 text-[0.68rem] sm:text-xs tracking-[0.16em] sm:tracking-[0.2em] uppercase text-white/45 mb-3">
+                    <div className="pb-7 sm:pb-8 pl-4 sm:pl-5 md:pl-[140px] md:pr-6 max-w-4xl space-y-5">
+                      <div className="flex items-center gap-2 text-[0.68rem] sm:text-xs tracking-[0.16em] sm:tracking-[0.2em] uppercase text-white/45">
                         <BookOpen size={14} strokeWidth={1.5} className="shrink-0" />
                         <span>
                           {pub.coAuthors} · {pub.category}
                         </span>
                       </div>
+
                       <p className="font-sans font-light text-sm md:text-[0.95rem] leading-[1.85] text-white/70">
                         {pub.abstract}
                       </p>
+
+                      <div className="flex flex-wrap items-center justify-between gap-4 pt-2">
+                        <div className="flex flex-wrap gap-2">
+                          {pub.keywords.map((kw) => (
+                            <span
+                              key={kw}
+                              className="font-mono text-[0.62rem] tracking-[0.18em] uppercase text-white/50 border border-white/15 px-2.5 py-1"
+                            >
+                              {kw}
+                            </span>
+                          ))}
+                        </div>
+
+                        <div className="flex flex-wrap items-center gap-3">
+                          <button
+                            type="button"
+                            onClick={() => handleCopyCitation(pub)}
+                            className="inline-flex items-center gap-1.5 border border-white/20 px-3.5 py-2 font-sans text-[0.68rem] tracking-[0.18em] uppercase text-white/80 hover:border-white hover:text-white transition-colors"
+                          >
+                            {isCopied ? <Check size={12} /> : <Copy size={12} />}
+                            <span>{isCopied ? 'Copied APA ✓' : 'Copy Citation'}</span>
+                          </button>
+
+                          <a
+                            href={scholarUrl}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="inline-flex items-center gap-1.5 border border-white/20 px-3.5 py-2 font-sans text-[0.68rem] tracking-[0.18em] uppercase text-white/80 hover:bg-white hover:text-black transition-all"
+                          >
+                            <span>Locate Paper</span>
+                            <ArrowUpRight size={12} />
+                          </a>
+                        </div>
+                      </div>
                     </div>
                   </motion.div>
                 )}

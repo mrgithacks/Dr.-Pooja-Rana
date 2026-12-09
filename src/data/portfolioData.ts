@@ -1,8 +1,21 @@
+export type ResearchCategory =
+  | 'All'
+  | 'Toxicology'
+  | 'Trace Evidence'
+  | 'Analytical Chemistry'
+  | 'Academic Practice'
+
+export type PublicationCategory =
+  | 'All'
+  | 'Toxicology'
+  | 'Trace Evidence'
+  | 'Analytical Chemistry'
+
 export type ResearchPlate = {
   id: string
   plateNumber: string
   title: string
-  category: 'Toxicology' | 'Trace Evidence' | 'Analytical Chemistry' | 'Academic Practice'
+  category: Exclude<ResearchCategory, 'All'>
   year: string
   instrument: string
   image: string
@@ -12,30 +25,42 @@ export type ResearchPlate = {
   findings: string
 }
 
+export type DisciplineTag = {
+  label: string
+  targetSection: '#research' | '#publications'
+  researchCategory?: ResearchCategory
+  publicationCategory?: PublicationCategory
+}
+
 export type DisciplineItem = {
   id: string
+  code: string
   icon: 'FlaskConical' | 'Microscope' | 'Scale'
   title: string
+  coursework: string
   description: string
-  focusTags: string[]
+  focusTags: DisciplineTag[]
 }
 
 export type PublicationItem = {
   id: string
   year: string
-  category: 'Toxicology' | 'Trace Evidence' | 'Analytical Chemistry'
+  category: Exclude<PublicationCategory, 'All'>
   title: string
   journal: string
   coAuthors: string
   modality: string
+  keywords: string[]
   abstract: string
 }
 
 export type EngagementTrack = {
   id: string
+  code: string
   name: string
   headline: string
   duration: string
+  deliverable: string
   highlighted?: boolean
   includes: string[]
   ctaLabel: string
@@ -47,8 +72,8 @@ export type EndorsementItem = {
   attribution: string
 }
 
-export const HERO_IMAGE = '/images/hero-portrait.png'
-export const ABOUT_IMAGE = '/images/about-portrait.png'
+export const HERO_IMAGE = '/images/hero-portrait.jpg'
+export const ABOUT_IMAGE = '/images/about-portrait.jpg'
 
 export const RESEARCH_PLATES: ResearchPlate[] = [
   {
@@ -106,7 +131,7 @@ export const RESEARCH_PLATES: ResearchPlate[] = [
     category: 'Toxicology',
     year: '2023',
     instrument: 'High-Resolution Inductively Coupled Plasma Mass Spectrometry',
-    image: '/images/plate-04.png',
+    image: '/images/plate-04.jpg',
     alt: 'High-resolution inductively coupled plasma ionization mass spectrometer in analytical laboratory',
     summary:
       'Multi-elemental heavy-metal screening in widely consumed commercial energy beverages and dietary matrices for forensic and public-health surveillance.',
@@ -122,7 +147,7 @@ export const RESEARCH_PLATES: ResearchPlate[] = [
     category: 'Trace Evidence',
     year: '2024',
     instrument: 'Density-Gradient & Physicochemical Soil Characterization',
-    image: '/images/plate-05.png',
+    image: '/images/plate-05.jpg',
     alt: 'Dr. Pooja Rana weighing and cataloging numbered forensic soil specimens on an analytical laboratory balance',
     summary:
       'Forensic soil comparison from distinct crime-prone zones of Kottayam and Kollam districts, Kerala, linking pedological signatures to site provenance.',
@@ -234,7 +259,7 @@ export const RESEARCH_PLATES: ResearchPlate[] = [
     category: 'Analytical Chemistry',
     year: '2025',
     instrument: 'Monochrome Optical Micrograph · Matrix Morphology',
-    image: '/images/plate-12.png',
+    image: '/images/plate-12.jpg',
     alt: 'High-contrast monochrome micrograph showing crystalline chemical structures',
     summary:
       'Where chemistry, microscopy, and jurisprudence intersect: transforming invisible crystalline and molecular traces into verifiable visual evidence.',
@@ -248,27 +273,45 @@ export const RESEARCH_PLATES: ResearchPlate[] = [
 export const DISCIPLINES: DisciplineItem[] = [
   {
     id: 'toxicology',
+    code: '01',
     icon: 'FlaskConical',
     title: 'Forensic Toxicology',
+    coursework: 'Coursework: Forensic Toxicology · Xenobiotic Metabolism',
     description:
       'Post-mortem and clinical toxicological profiling, xenobiotic oxidative stress, heavy-metal quantification by ICP-MS, and stimulant composition analysis.',
-    focusTags: ['ICP-MS Profiling', 'Xenobiotic Stress', 'Bio-Matrices'],
+    focusTags: [
+      { label: 'ICP-MS Profiling', targetSection: '#research', researchCategory: 'Toxicology' },
+      { label: 'Xenobiotic Stress', targetSection: '#publications', publicationCategory: 'Toxicology' },
+      { label: 'Bio-Matrices', targetSection: '#research', researchCategory: 'Toxicology' },
+    ],
   },
   {
     id: 'trace-evidence',
+    code: '02',
     icon: 'Microscope',
     title: 'Analytical & Trace Forensics',
+    coursework: 'Coursework: Trace Evidence · Forensic Chemistry & Microscopy',
     description:
       'Forensic soil characterization, freshwater diatom taxonomy, environmental heavy-metal monitoring, and optical trace examination.',
-    focusTags: ['Soil Forensics', 'Diatom Taxonomy', 'Elemental Analysis'],
+    focusTags: [
+      { label: 'Soil Forensics', targetSection: '#research', researchCategory: 'Trace Evidence' },
+      { label: 'Diatom Taxonomy', targetSection: '#publications', publicationCategory: 'Trace Evidence' },
+      { label: 'Elemental Analysis', targetSection: '#publications', publicationCategory: 'Analytical Chemistry' },
+    ],
   },
   {
     id: 'academic-leadership',
+    code: '03',
     icon: 'Scale',
     title: 'Academic & Doctoral Mentorship',
+    coursework: 'Coursework: Research Methodology · Quality & Method Validation',
     description:
       'Professorial instruction in forensic science, Ph.D. research guidance, method validation design, and peer-reviewed scholarly publication.',
-    focusTags: ['Ph.D. Supervision', 'Forensic Curriculum', 'Peer Review'],
+    focusTags: [
+      { label: 'Ph.D. Supervision', targetSection: '#research', researchCategory: 'Academic Practice' },
+      { label: 'Analytical Validation', targetSection: '#research', researchCategory: 'Analytical Chemistry' },
+      { label: 'Peer Review', targetSection: '#publications', publicationCategory: 'All' },
+    ],
   },
 ]
 
@@ -288,6 +331,32 @@ export const ABOUT_PROFILE = {
   ],
   pullQuote:
     '“Every trace molecule preserves a silent chronology; forensic toxicology is simply the discipline to read it with patience and absolute rigor.”',
+  timeline: [
+    {
+      period: '2024 – PRESENT',
+      title: 'Regional Soil & Analytical Trace Forensics',
+      detail:
+        'Published comparative forensic soil characterization across Kerala districts alongside ongoing doctoral supervision in analytical toxicology.',
+    },
+    {
+      period: '2022 – 2023',
+      title: 'Aquatic Diatom Atlas & Beverage Heavy-Metal Screening',
+      detail:
+        'Directed Saryu River diatom flora mapping for drowning diagnostics and HR-ICP-MS screening of stimulant heavy-metal profiles.',
+    },
+    {
+      period: '2019',
+      title: 'Environmental Heavy-Metal Monitoring Studies',
+      detail:
+        'Established baseline soil heavy-metal accumulation benchmarks across urban/peri-urban regions in Gujarat.',
+    },
+    {
+      period: 'FOUNDATIONAL DOCTORATE',
+      title: 'Ph.D. in Toxicology & Biochemical Oxidative Stress',
+      detail:
+        'Characterized N-nitrosodiethylamine-induced hepatic oxidative injury and antioxidant enzyme modulation in peer-reviewed toxicology research.',
+    },
+  ],
 }
 
 export const PUBLICATIONS: PublicationItem[] = [
@@ -300,6 +369,7 @@ export const PUBLICATIONS: PublicationItem[] = [
     journal: 'Indian Journal of Forensic Medicine and Toxicology',
     coAuthors: 'Dr. Pooja Rana et al.',
     modality: 'Physicochemical & Elemental Pedology',
+    keywords: ['Soil Forensics', 'Density Gradient', 'Kerala Pedology'],
     abstract:
       'Examines regional soil parameters across distinct forensic sampling zones in Kerala to establish discriminatory mineralogical and chemical profiles capable of linking physical trace deposits to geographic origin.',
   },
@@ -312,6 +382,7 @@ export const PUBLICATIONS: PublicationItem[] = [
     journal: 'International Journal of Forensic Science',
     coAuthors: 'Dr. Pooja Rana et al.',
     modality: 'Toxicological & Stimulant Literature Review',
+    keywords: ['Energy Drinks', 'Stimulant Toxicity', 'Food Forensics'],
     abstract:
       'Critically evaluates high-caffeine, taurine, and additive formulations in commercial energy beverages, mapping acute physiological toxicity pathways and analytical relevance in clinical and post-mortem forensic casework.',
   },
@@ -324,6 +395,7 @@ export const PUBLICATIONS: PublicationItem[] = [
     journal: 'International Journal for Multidisciplinary Research',
     coAuthors: 'Dr. Pooja Rana et al.',
     modality: 'Aquatic Microscopy & Diatom Taxonomy',
+    keywords: ['Diatom Test', 'Saryu River', 'Drowning Forensics'],
     abstract:
       'Documents baseline diatom flora distribution across riverside ghats of the Saryu River, creating an evidentiary reference index supporting drowning diagnosis and spatial site reconstruction.',
   },
@@ -336,6 +408,7 @@ export const PUBLICATIONS: PublicationItem[] = [
     journal: 'International Journal of Food and Nutritional Sciences',
     coAuthors: 'Dr. Pooja Rana et al.',
     modality: 'ICP-MS Trace Metal Quantification',
+    keywords: ['ICP-MS', 'Heavy Metals', 'Consumer Matrices'],
     abstract:
       'Applies Inductively Coupled Plasma Mass Spectrometry to quantify trace heavy-metal concentrations in retail beverages, evaluating regulatory safety margins and forensic adulteration signatures.',
   },
@@ -348,6 +421,7 @@ export const PUBLICATIONS: PublicationItem[] = [
     journal: 'Think India Journal',
     coAuthors: 'Dr. Pooja Rana et al.',
     modality: 'Environmental Elemental Monitoring',
+    keywords: ['Environmental Forensics', 'Soil Metals', 'Gujarat'],
     abstract:
       'Characterizes heavy-metal accumulation baselines across urban and peri-urban soil profiles in Gandhinagar to inform both environmental toxicology monitoring and forensic soil databases.',
   },
@@ -360,6 +434,7 @@ export const PUBLICATIONS: PublicationItem[] = [
     journal: 'Human & Experimental Toxicology',
     coAuthors: 'Pooja Rana & G. Soni',
     modality: 'Biochemical Toxicology & Oxidative Biomarkers',
+    keywords: ['N-Nitrosodiethylamine', 'Oxidative Stress', 'Hepatic Biomarkers'],
     abstract:
       'Investigates free-radical pathology triggered by nitrosamine exposure and demonstrates protective modulation of hepatic antioxidant enzyme defense and lipid peroxidation pathways.',
   },
@@ -368,9 +443,11 @@ export const PUBLICATIONS: PublicationItem[] = [
 export const ENGAGEMENT_TRACKS: EngagementTrack[] = [
   {
     id: 'lecture',
+    code: 'TRACK 01',
     name: 'Academic Keynote',
     headline: 'Guest Lecture',
     duration: 'Symposia · Faculty Development · Seminars',
+    deliverable: 'Format: Keynote Address + Analytical Lab Workshop',
     includes: [
       'Keynote addresses on Forensic Toxicology & Trace Evidence',
       'Curriculum & accreditation workshops for university departments',
@@ -381,9 +458,11 @@ export const ENGAGEMENT_TRACKS: EngagementTrack[] = [
   },
   {
     id: 'advisory',
+    code: 'TRACK 02 · PRIMARY',
     name: 'Scientific Review',
     headline: 'Toxicology Advisory',
     duration: 'Case Consultation · Method Audit',
+    deliverable: 'Deliverable: Blinded Peer Review & Technical Audit Brief',
     highlighted: true,
     includes: [
       'Independent analytical review of toxicological dossiers',
@@ -396,9 +475,11 @@ export const ENGAGEMENT_TRACKS: EngagementTrack[] = [
   },
   {
     id: 'research',
+    code: 'TRACK 03',
     name: 'Doctoral & Grant',
     headline: 'Research Collaboration',
     duration: 'Ph.D. Co-Supervision · Joint Publications',
+    deliverable: 'Scope: External Thesis Evaluation & Joint Manuscripts',
     includes: [
       'Inter-institutional research design in environmental & food forensics',
       'Co-authored manuscripts & analytical data interpretation',
@@ -429,3 +510,60 @@ export const ENDORSEMENTS: EndorsementItem[] = [
     attribution: '— Program Chair, National Forensic Science Symposium',
   },
 ]
+
+export const ACADEMIC_PROFILES = [
+  {
+    label: 'ORCID',
+    handle: 'Add ORCID iD',
+    href: 'https://orcid.org',
+  },
+  {
+    label: 'Google Scholar',
+    handle: 'Dr. Pooja Rana · Forensic Science',
+    href: 'https://scholar.google.com',
+  },
+  {
+    label: 'ResearchGate',
+    handle: 'Forensic Toxicology & Chemistry',
+    href: 'https://www.researchgate.net',
+  },
+  {
+    label: 'LinkedIn',
+    handle: 'Academic & Advisory Profile',
+    href: 'https://www.linkedin.com',
+  },
+]
+
+export const CV_DOSSIER = {
+  appointment: [
+    {
+      period: 'CURRENT APPOINTMENT',
+      role: 'Professor of Forensic Science & Toxicology Researcher',
+      institution:
+        'Department of Forensic Science · Lovely Professional University (LPU), Punjab, India',
+      focus:
+        'University instruction, postgraduate & doctoral research supervision, analytical forensic chemistry, food forensics, and environmental toxicology.',
+    },
+  ],
+  education: [
+    {
+      degree: 'Doctorate / Ph.D. in Toxicology & Forensic Science',
+      domain: 'Biochemistry · Oxidative Stress Toxicology · Analytical Forensic Chemistry',
+      notes:
+        'Investigated N-nitrosodiethylamine-induced oxidative injury, hepatic antioxidant modulation, and quantitative toxicological profiling.',
+    },
+  ],
+  instrumentation: [
+    'Inductively Coupled Plasma Mass Spectrometry (HR-ICP-MS)',
+    'Liquid Chromatography–Quadrupole Time-of-Flight MS (LC-qTOF)',
+    'Capillary Gas Chromatography (GC) with Autosampler',
+    'Darkfield, Phase-Contrast & Cross-Polarized Optical Microscopy',
+    'Density-Gradient & Physicochemical Pedological Analysis',
+    'Biochemical Oxidative Stress & Enzymatic Antioxidant Assays',
+  ],
+  teachingAndService: [
+    'Core Postgraduate & Undergraduate Coursework: Forensic Toxicology, Analytical Chemistry, Trace Evidence Examination',
+    'Doctoral & Master’s Thesis Guidance across Soil Characterization, Diatom Forensics & Heavy-Metal Profiling',
+    'Peer Review & Scientific Method Validation for National and International Forensic Journals',
+  ],
+}

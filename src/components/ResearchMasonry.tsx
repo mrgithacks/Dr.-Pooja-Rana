@@ -1,23 +1,30 @@
-import { useState } from 'react'
 import { motion } from 'motion/react'
 import { ArrowUpRight } from 'lucide-react'
-import { RESEARCH_PLATES, type ResearchPlate } from '@/data/portfolioData'
+import {
+  RESEARCH_PLATES,
+  type ResearchCategory,
+  type ResearchPlate,
+} from '@/data/portfolioData'
 
-const CATEGORIES = [
+const CATEGORIES: readonly ResearchCategory[] = [
   'All',
   'Toxicology',
   'Trace Evidence',
   'Analytical Chemistry',
   'Academic Practice',
-] as const
+]
 
 interface ResearchMasonryProps {
+  activeCategory: ResearchCategory
+  onCategoryChange: (category: ResearchCategory) => void
   onSelectPlate: (plate: ResearchPlate) => void
 }
 
-export function ResearchMasonry({ onSelectPlate }: ResearchMasonryProps) {
-  const [activeCategory, setActiveCategory] = useState<(typeof CATEGORIES)[number]>('All')
-
+export function ResearchMasonry({
+  activeCategory,
+  onCategoryChange,
+  onSelectPlate,
+}: ResearchMasonryProps) {
   const filteredPlates =
     activeCategory === 'All'
       ? RESEARCH_PLATES
@@ -48,7 +55,7 @@ export function ResearchMasonry({ onSelectPlate }: ResearchMasonryProps) {
                 role="tab"
                 aria-selected={isActive}
                 type="button"
-                onClick={() => setActiveCategory(category)}
+                onClick={() => onCategoryChange(category)}
                 className={`relative shrink-0 whitespace-nowrap pb-3 pt-1 font-sans text-[0.72rem] tracking-[0.16em] uppercase transition-colors ${
                   isActive ? 'text-white' : 'text-white/45 hover:text-white/80'
                 }`}
@@ -71,17 +78,16 @@ export function ResearchMasonry({ onSelectPlate }: ResearchMasonryProps) {
         {filteredPlates.map((plate, index) => (
           <motion.article
             key={`${activeCategory}-${plate.id}`}
-            initial={{ opacity: 0, y: 24, filter: 'blur(8px)' }}
-            whileInView={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
-            viewport={{ once: true, margin: '-20px' }}
+            initial={{ opacity: 0.85, y: 14 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.1 }}
             transition={{
-              duration: 0.7,
-              delay: (index % 6) * 0.08,
-              ease: [0.25, 0.46, 0.45, 0.94],
+              duration: 0.4,
+              delay: (index % 3) * 0.04,
+              ease: 'easeOut',
             }}
-            whileHover={{ scale: 1.02, filter: 'brightness(1.08)' }}
             className="group relative break-inside-avoid mb-3 overflow-hidden cursor-pointer bg-neutral-950 border border-white/10"
-            data-cursor="expand"
+            data-cursor="inspect"
           >
             <button
               type="button"
@@ -92,19 +98,21 @@ export function ResearchMasonry({ onSelectPlate }: ResearchMasonryProps) {
                 <img
                   src={plate.image}
                   alt={plate.alt}
-                  loading={index < 3 ? 'eager' : 'lazy'}
+                  loading="eager"
+                  fetchPriority={index < 4 ? 'high' : 'auto'}
+                  decoding="async"
                   className="w-full h-auto block object-cover grayscale contrast-110 transition-transform duration-500 ease-out group-hover:scale-[1.03]"
                 />
                 <div
                   aria-hidden="true"
                   className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/25 to-transparent opacity-75 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity duration-300"
                 />
-                <div className="absolute inset-x-0 bottom-0 p-5 flex items-end justify-between gap-4 translate-y-1 sm:translate-y-3 sm:opacity-0 sm:group-hover:translate-y-0 sm:group-hover:opacity-100 transition-all duration-300">
+                <div className="absolute inset-x-0 bottom-0 p-4 sm:p-5 flex items-end justify-between gap-4 translate-y-1 sm:translate-y-3 sm:opacity-0 sm:group-hover:translate-y-0 sm:group-hover:opacity-100 transition-all duration-300">
                   <div>
                     <p className="font-sans font-light text-[0.65rem] tracking-[0.26em] uppercase text-white/60 mb-1">
                       {plate.plateNumber} · {plate.category}
                     </p>
-                    <h3 className="font-serif italic text-lg text-white leading-snug">
+                    <h3 className="font-serif italic text-base sm:text-lg text-white leading-snug">
                       {plate.title}
                     </h3>
                   </div>

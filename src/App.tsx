@@ -1,9 +1,14 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
+import { LenisProvider, useLenis } from '@/context/LenisContext'
+import { ShutterPreloader } from '@/components/ShutterPreloader'
 import { GrainOverlay } from '@/components/GrainOverlay'
 import { CustomCursor } from '@/components/CustomCursor'
 import { ScrollProgress } from '@/components/ScrollProgress'
+import { ScrollDivider } from '@/components/ScrollDivider'
+import { TelemetryTicker } from '@/components/TelemetryTicker'
 import { Navbar } from '@/components/Navbar'
+import { FloatingLanyard } from '@/components/FloatingLanyard'
 import { HeroSection } from '@/components/HeroSection'
 import { ResearchMasonry } from '@/components/ResearchMasonry'
 import { SpecialtiesSection } from '@/components/SpecialtiesSection'
@@ -13,50 +18,182 @@ import { EngagementSection } from '@/components/EngagementSection'
 import { TestimonialsSection } from '@/components/TestimonialsSection'
 import { ContactCTASection } from '@/components/ContactCTASection'
 import { Footer } from '@/components/Footer'
+import { CVDossierView } from '@/components/CVDossierView'
 import { StudyModal } from '@/components/StudyModal'
 import { InquiryModal } from '@/components/InquiryModal'
-import type { ResearchPlate } from '@/data/portfolioData'
+import type {
+  DisciplineTag,
+  PublicationCategory,
+  ResearchCategory,
+  ResearchPlate,
+} from '@/data/portfolioData'
 
-export function App() {
+function PortfolioShell() {
   const [selectedPlate, setSelectedPlate] = useState<ResearchPlate | null>(null)
   const [inquiryOpen, setInquiryOpen] = useState(false)
   const [inquirySubject, setInquirySubject] = useState<string>(
     'General Academic / Forensic Inquiry',
   )
+  const [activeView, setActiveView] = useState<'portfolio' | 'cv'>('portfolio')
+  const [curtainState, setCurtainState] = useState<'idle' | 'entering' | 'exiting'>('idle')
+  const [curtainLabel, setCurtainLabel] = useState('CURRICULUM VITAE')
+  const [researchCategory, setResearchCategory] = useState<ResearchCategory>('All')
+  const [publicationCategory, setPublicationCategory] = useState<PublicationCategory>('All')
+  const [navbarHidden, setNavbarHidden] = useState(false)
+
+  const { scrollTo, pauseScroll, resumeScroll } = useLenis()
+
+  useEffect(() => {
+    if (selectedPlate || inquiryOpen || curtainState !== 'idle') {
+      pauseScroll()
+    } else {
+      resumeScroll()
+    }
+  }, [selectedPlate, inquiryOpen, curtainState, pauseScroll, resumeScroll])
 
   const openInquiry = (subject?: string) => {
     setInquirySubject(subject || 'General Academic / Forensic Inquiry')
     setInquiryOpen(true)
   }
 
+  const switchView = (targetView: 'portfolio' | 'cv', scrollTarget?: string) => {
+    if (curtainState !== 'idle') return
+    if (targetView === activeView && !scrollTarget) {
+      scrollTo(0)
+      return
+    }
+    if (targetView === activeView && scrollTarget) {
+      scrollTo(scrollTarget, { offset: -64 })
+      return
+    }
+
+    setCurtainLabel(
+      targetView === 'cv' ? 'CURRICULUM VITAE · DOSSIER' : 'PORTFOLIO MONOGRAPH',
+    )
+    setCurtainState('entering')
+
+    window.setTimeout(() => {
+      setActiveView(targetView)
+      window.scrollTo(0, 0)
+      scrollTo(0, { immediate: true })
+      setCurtainState('exiting')
+
+      window.setTimeout(() => {
+        setCurtainState('idle')
+        if (scrollTarget && targetView === 'portfolio') {
+          window.setTimeout(() => scrollTo(scrollTarget, { offset: -64 }), 120)
+        }
+      }, 480)
+    }, 380)
+  }
+
+  const handleDisciplineTagSelect = (tag: DisciplineTag) => {
+    if (tag.researchCategory) {
+      setResearchCategory(tag.researchCategory)
+    }
+    if (tag.publicationCategory) {
+      setPublicationCategory(tag.publicationCategory)
+    }
+    scrollTo(tag.targetSection, { offset: -64 })
+  }
+
   return (
     <div className="min-h-screen bg-black text-white relative">
+      <ShutterPreloader />
       <GrainOverlay />
       <CustomCursor />
       <ScrollProgress />
 
-      <Navbar onOpenInquiry={openInquiry} />
-
-      <AnimatePresence mode="wait">
-        <motion.main
-          key="portfolio-main"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          transition={{ duration: 0.3, ease: 'easeInOut' }}
-        >
-          <HeroSection />
-          <ResearchMasonry onSelectPlate={(plate) => setSelectedPlate(plate)} />
-          <SpecialtiesSection />
-          <AboutSection />
-          <PublicationsSection />
-          <EngagementSection onSelectTrack={(track) => openInquiry(track)} />
-          <TestimonialsSection />
-          <ContactCTASection onOpenInquiry={openInquiry} />
-        </motion.main>
+      {/* Full-height black wipe curtain between Portfolio & CV Dossier */}
+      <AnimatePresence>
+        {curtainState !== 'idle' && (
+          <motion.div
+            key="view-transition-curtain"
+            initial={{ y: '100%' }}
+            animate={{ y: curtainState === 'entering' ? '0%' : '-100%' }}
+            exit={{ y: '-100%' }}
+            transition={{ duration: 0.42, ease: [0.77, 0, 0.175, 1] }}
+            className="fixed inset-0 z-[9990] bg-black border-y border-white/20 flex flex-col items-center justify-center px-6 pointer-events-auto print:hidden"
+          >
+            <p className="font-sans font-light text-xs tracking-[0.32em] uppercase text-white/80 mb-3">
+              DR. POOJA RANA
+            </p>
+            <p className="font-serif italic text-xl sm:text-2xl text-white">
+              {curtainLabel}
+            </p>
+          </motion.div>
+        )}
       </AnimatePresence>
 
-      <Footer onOpenInquiry={openInquiry} />
+      <Navbar
+        activeView={activeView}
+        onSwitchView={switchView}
+        onOpenInquiry={openInquiry}
+        onHiddenChange={setNavbarHidden}
+      />
+
+      <FloatingLanyard
+        visibleOnView={activeView === 'portfolio' && !selectedPlate && !inquiryOpen}
+        navbarHidden={navbarHidden}
+      />
+
+      <AnimatePresence mode="wait">
+        {activeView === 'cv' ? (
+          <motion.main
+            key="cv-dossier-view"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.28, ease: 'easeInOut' }}
+          >
+            <CVDossierView
+              onBack={() => switchView('portfolio')}
+              onOpenInquiry={openInquiry}
+            />
+          </motion.main>
+        ) : (
+          <motion.main
+            key="portfolio-main"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.28, ease: 'easeInOut' }}
+          >
+            <HeroSection />
+            <TelemetryTicker />
+            <ResearchMasonry
+              activeCategory={researchCategory}
+              onCategoryChange={setResearchCategory}
+              onSelectPlate={(plate) => setSelectedPlate(plate)}
+            />
+            <ScrollDivider />
+            <SpecialtiesSection onSelectTag={handleDisciplineTagSelect} />
+            <ScrollDivider />
+            <AboutSection onOpenCV={() => switchView('cv')} />
+            <ScrollDivider />
+            <PublicationsSection
+              activeCategory={publicationCategory}
+              onCategoryChange={setPublicationCategory}
+            />
+            <ScrollDivider />
+            <EngagementSection onSelectTrack={(track) => openInquiry(track)} />
+            <ScrollDivider />
+            <TestimonialsSection />
+            <ScrollDivider />
+            <ContactCTASection
+              onOpenInquiry={openInquiry}
+              onOpenCV={() => switchView('cv')}
+            />
+          </motion.main>
+        )}
+      </AnimatePresence>
+
+      <ScrollDivider className="print:hidden" />
+      <Footer
+        activeView={activeView}
+        onSwitchView={switchView}
+        onOpenInquiry={openInquiry}
+      />
 
       <StudyModal
         plate={selectedPlate}
@@ -73,6 +210,14 @@ export function App() {
         initialSubject={inquirySubject}
       />
     </div>
+  )
+}
+
+export function App() {
+  return (
+    <LenisProvider>
+      <PortfolioShell />
+    </LenisProvider>
   )
 }
 

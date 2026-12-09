@@ -1,38 +1,28 @@
-import { useRef } from 'react'
-import { motion, useScroll, useTransform } from 'motion/react'
+import { motion } from 'motion/react'
 import { ChevronDown } from 'lucide-react'
 import { HERO_IMAGE } from '@/data/portfolioData'
+import { useLenis } from '@/context/LenisContext'
+import { Magnetic } from '@/components/Magnetic'
 
 export function HeroSection() {
-  const sectionRef = useRef<HTMLElement>(null)
-  const { scrollYProgress } = useScroll({
-    target: sectionRef,
-    offset: ['start start', 'end start'],
-  })
-
-  const imageScale = useTransform(scrollYProgress, [0, 1], [1.04, 1.18])
-  const imageY = useTransform(scrollYProgress, [0, 1], ['-2%', '8%'])
-  const contentY = useTransform(scrollYProgress, [0, 1], ['0%', '22%'])
-  const contentOpacity = useTransform(scrollYProgress, [0, 0.75], [1, 0])
-
+  const { scrollTo } = useLenis()
   const headlineLines = ['Evidence', 'That Speaks', 'Truth.']
 
   return (
     <section
       id="top"
-      ref={sectionRef}
       className="relative w-full h-[100svh] min-h-[580px] overflow-hidden bg-black"
     >
-      <motion.div
-        style={{ scale: imageScale, y: imageY }}
-        className="absolute inset-0 will-change-transform"
-      >
+      <div className="absolute inset-0">
         <img
           src={HERO_IMAGE}
           alt="Dr. Pooja Rana — Editorial portrait with dramatic window light in forensic laboratory"
+          loading="eager"
+          fetchPriority="high"
+          decoding="async"
           className="w-full h-full object-cover object-[58%_18%] md:object-center grayscale contrast-110"
         />
-      </motion.div>
+      </div>
 
       {/* Gradient fade bottom */}
       <div
@@ -53,15 +43,12 @@ export function HeroSection() {
         }}
       />
 
-      <motion.div
-        style={{ y: contentY, opacity: contentOpacity }}
-        className="relative z-10 h-full flex flex-col justify-end pb-16 md:pb-16 px-5 sm:px-8 md:px-16 will-change-transform"
-      >
-        <div className="max-w-[780px] pr-8 sm:pr-0">
+      <div className="relative z-10 h-full flex flex-col justify-end pb-20 sm:pb-16 px-5 sm:px-8 md:px-16">
+        <div className="max-w-[780px]">
           <motion.p
-            initial={{ opacity: 0, y: 16 }}
+            initial={{ opacity: 0, y: 14 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.7, delay: 0.2, ease: [0.25, 0.46, 0.45, 0.94] }}
+            transition={{ duration: 0.65, delay: 0.15, ease: [0.25, 0.46, 0.45, 0.94] }}
             className="font-sans font-light text-[0.65rem] sm:text-xs tracking-[0.22em] sm:tracking-[0.3em] uppercase text-white/75 mb-3 sm:mb-4 leading-relaxed"
           >
             PROFESSOR OF FORENSIC SCIENCE · PH.D. IN TOXICOLOGY
@@ -75,11 +62,11 @@ export function HeroSection() {
               <span key={line} className="block overflow-hidden">
                 <motion.span
                   className="block"
-                  initial={{ opacity: 0, y: 48 }}
+                  initial={{ opacity: 0, y: 40 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{
-                    duration: 0.95,
-                    delay: 0.35 + idx * 0.14,
+                    duration: 0.8,
+                    delay: 0.25 + idx * 0.12,
                     ease: [0.25, 0.46, 0.45, 0.94],
                   }}
                 >
@@ -90,9 +77,9 @@ export function HeroSection() {
           </h1>
 
           <motion.div
-            initial={{ opacity: 0, y: 20 }}
+            initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, delay: 0.9, ease: 'easeOut' }}
+            transition={{ duration: 0.7, delay: 0.75, ease: 'easeOut' }}
             className="mt-5 sm:mt-7 flex flex-wrap items-center gap-x-4 gap-y-2 sm:gap-6 text-[0.68rem] sm:text-xs tracking-[0.16em] sm:tracking-[0.2em] uppercase text-white/60"
           >
             <span>Dr. Pooja Rana</span>
@@ -100,27 +87,32 @@ export function HeroSection() {
             <span>Toxicology · Analytical Chemistry · Trace Evidence</span>
           </motion.div>
         </div>
-      </motion.div>
+      </div>
 
-      <a
-        href="#research"
-        onClick={(e) => {
-          e.preventDefault()
-          document.querySelector('#research')?.scrollIntoView({ behavior: 'smooth' })
-        }}
-        className="absolute bottom-5 right-5 sm:bottom-7 sm:right-8 md:right-16 z-20 p-2 -m-2 flex items-center gap-3 text-white/55 hover:text-white transition-colors"
-        aria-label="Scroll to selected research"
-      >
-        <span className="hidden sm:inline font-sans font-light text-[0.68rem] tracking-[0.25em] uppercase">
-          Scroll to explore
-        </span>
-        <motion.div
-          animate={{ y: [0, 8, 0] }}
-          transition={{ duration: 1.5, repeat: Infinity, ease: 'easeInOut' }}
-        >
-          <ChevronDown size={20} />
-        </motion.div>
-      </a>
+      {/* Centered bottom scroll cue so bottom-right Netlify badge never overlaps it */}
+      <div className="absolute bottom-5 left-1/2 -translate-x-1/2 z-20">
+        <Magnetic strength={2.5}>
+          <a
+            href="#research"
+            onClick={(e) => {
+              e.preventDefault()
+              scrollTo('#research', { offset: 0 })
+            }}
+            className="px-4 py-2 flex items-center gap-2.5 text-white/60 hover:text-white transition-colors whitespace-nowrap"
+            aria-label="Scroll to selected research"
+          >
+            <span className="font-sans font-light text-[0.62rem] sm:text-[0.68rem] tracking-[0.24em] uppercase">
+              Scroll to explore
+            </span>
+            <motion.div
+              animate={{ y: [0, 5, 0] }}
+              transition={{ duration: 1.6, repeat: Infinity, ease: 'easeInOut' }}
+            >
+              <ChevronDown size={16} />
+            </motion.div>
+          </a>
+        </Magnetic>
+      </div>
     </section>
   )
 }

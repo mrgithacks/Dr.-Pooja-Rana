@@ -1,6 +1,10 @@
 import { motion } from 'motion/react'
-import { FlaskConical, Microscope, Scale } from 'lucide-react'
-import { DISCIPLINES, type DisciplineItem } from '@/data/portfolioData'
+import { ArrowUpRight, FlaskConical, Microscope, Scale } from 'lucide-react'
+import {
+  DISCIPLINES,
+  type DisciplineItem,
+  type DisciplineTag,
+} from '@/data/portfolioData'
 
 const ICON_MAP: Record<DisciplineItem['icon'], typeof FlaskConical> = {
   FlaskConical,
@@ -8,11 +12,15 @@ const ICON_MAP: Record<DisciplineItem['icon'], typeof FlaskConical> = {
   Scale,
 }
 
-export function SpecialtiesSection() {
+interface SpecialtiesSectionProps {
+  onSelectTag: (tag: DisciplineTag) => void
+}
+
+export function SpecialtiesSection({ onSelectTag }: SpecialtiesSectionProps) {
   return (
     <section
       id="disciplines"
-      className="py-16 sm:py-20 md:py-24 px-5 sm:px-8 md:px-16 border-t border-white/10 bg-black"
+      className="py-16 sm:py-20 md:py-24 px-5 sm:px-8 md:px-16 bg-black"
     >
       <motion.div
         initial={{ opacity: 0, y: 18 }}
@@ -29,7 +37,7 @@ export function SpecialtiesSection() {
         </h2>
       </motion.div>
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-10 md:gap-12">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-8">
         {DISCIPLINES.map((item, index) => {
           const IconComponent = ICON_MAP[item.icon]
           return (
@@ -38,22 +46,41 @@ export function SpecialtiesSection() {
               initial={{ opacity: 0, y: 20 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, margin: '-60px' }}
-              transition={{ duration: 0.6, delay: index * 0.15, ease: 'easeOut' }}
-              className="flex flex-col"
+              transition={{ duration: 0.6, delay: index * 0.14, ease: 'easeOut' }}
+              className="group border border-white/10 hover:border-white/30 bg-[#030303] p-6 sm:p-8 flex flex-col justify-between transition-colors duration-300"
             >
-              <IconComponent size={20} strokeWidth={1.5} className="text-white/40 mb-4 sm:mb-5" />
-              <h3 className="font-serif text-2xl text-white mb-3">{item.title}</h3>
-              <p className="font-sans font-light text-[0.9rem] text-white/60 leading-[1.7] md:max-w-[300px] mb-5 sm:mb-6">
-                {item.description}
-              </p>
-              <div className="flex flex-wrap gap-x-4 gap-y-2 pt-4 border-t border-white/10 md:max-w-[300px]">
-                {item.focusTags.map((tag) => (
-                  <span
-                    key={tag}
-                    className="font-sans font-light text-[0.65rem] tracking-[0.18em] uppercase text-white/45"
-                  >
-                    {tag}
+              <div>
+                <div className="flex items-start justify-between mb-6">
+                  <IconComponent
+                    size={22}
+                    strokeWidth={1.5}
+                    className="text-white/55 group-hover:text-white transition-colors"
+                  />
+                  <span className="font-serif italic text-3xl leading-none text-white/15 group-hover:text-white/30 transition-colors select-none">
+                    {item.code}
                   </span>
+                </div>
+
+                <h3 className="font-serif text-2xl text-white mb-2.5">{item.title}</h3>
+                <p className="font-sans font-light text-[0.68rem] tracking-[0.16em] uppercase text-white/45 mb-4">
+                  {item.coursework}
+                </p>
+                <p className="font-sans font-light text-[0.9rem] text-white/65 leading-[1.75] mb-6">
+                  {item.description}
+                </p>
+              </div>
+
+              <div className="flex flex-wrap gap-2 pt-4 border-t border-white/10">
+                {item.focusTags.map((tag) => (
+                  <button
+                    key={tag.label}
+                    type="button"
+                    onClick={() => onSelectTag(tag)}
+                    className="inline-flex items-center gap-1 font-sans font-light text-[0.64rem] tracking-[0.16em] uppercase text-white/55 hover:text-white border border-white/15 hover:border-white/45 px-2.5 py-1.5 transition-all"
+                  >
+                    <span>{tag.label}</span>
+                    <ArrowUpRight size={10} />
+                  </button>
                 ))}
               </div>
             </motion.div>

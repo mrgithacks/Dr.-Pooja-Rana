@@ -1,8 +1,10 @@
 import { motion } from 'motion/react'
 import { ArrowUpRight, Mail } from 'lucide-react'
+import { Magnetic } from '@/components/Magnetic'
 
 interface ContactCTASectionProps {
   onOpenInquiry: (track?: string) => void
+  onOpenCV: () => void
 }
 
 const DOSSIER_INDEX = [
@@ -28,11 +30,11 @@ const DOSSIER_INDEX = [
   },
 ]
 
-export function ContactCTASection({ onOpenInquiry }: ContactCTASectionProps) {
+export function ContactCTASection({ onOpenInquiry, onOpenCV }: ContactCTASectionProps) {
   return (
     <section
       id="contact"
-      className="py-16 sm:py-20 md:py-28 px-5 sm:px-8 md:px-16 border-t border-white/15 bg-black"
+      className="py-16 sm:py-20 md:py-28 px-5 sm:px-8 md:px-16 bg-black"
     >
       <motion.div
         initial={{ opacity: 0, y: 28 }}
@@ -63,23 +65,27 @@ export function ContactCTASection({ onOpenInquiry }: ContactCTASectionProps) {
           </div>
 
           <div className="flex flex-col sm:flex-row sm:items-center gap-4 pt-4">
-            <button
-              type="button"
-              onClick={() => onOpenInquiry('General Academic / Forensic Inquiry')}
-              className="w-full sm:w-auto inline-flex items-center justify-center gap-3 bg-white text-black px-8 py-4 font-sans font-medium text-xs tracking-[0.18em] uppercase hover:bg-white/90 transition-colors duration-200"
-            >
-              <Mail size={15} strokeWidth={1.6} />
-              <span>Initiate Correspondence</span>
-            </button>
+            <Magnetic strength={4} className="w-full sm:w-auto">
+              <button
+                type="button"
+                onClick={() => onOpenInquiry('General Academic / Forensic Inquiry')}
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-3 bg-white text-black px-8 py-4 font-sans font-medium text-xs tracking-[0.18em] uppercase hover:bg-white/90 transition-colors duration-200"
+              >
+                <Mail size={15} strokeWidth={1.6} />
+                <span>Initiate Correspondence</span>
+              </button>
+            </Magnetic>
 
-            <button
-              type="button"
-              onClick={() => onOpenInquiry('Departmental & Research Collaboration')}
-              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 border border-white/25 text-white px-7 py-4 font-sans font-light text-xs tracking-[0.18em] uppercase hover:border-white hover:bg-white/5 transition-all duration-200"
-            >
-              <span>Request CV &amp; Dossier</span>
-              <ArrowUpRight size={15} strokeWidth={1.5} />
-            </button>
+            <Magnetic strength={3.5} className="w-full sm:w-auto">
+              <button
+                type="button"
+                onClick={onOpenCV}
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 border border-white/25 text-white px-7 py-4 font-sans font-light text-xs tracking-[0.18em] uppercase hover:border-white hover:bg-white/5 transition-all duration-200"
+              >
+                <span>Open Full CV &amp; Dossier</span>
+                <ArrowUpRight size={15} strokeWidth={1.5} />
+              </button>
+            </Magnetic>
           </div>
         </div>
 

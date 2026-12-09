@@ -1,12 +1,25 @@
-import { BookOpen, GraduationCap, Linkedin, Mail } from 'lucide-react'
+import { BookOpen, FileText, GraduationCap, Linkedin, Mail } from 'lucide-react'
+import { useLenis } from '@/context/LenisContext'
 
 interface FooterProps {
+  activeView: 'portfolio' | 'cv'
+  onSwitchView: (view: 'portfolio' | 'cv', scrollTarget?: string) => void
   onOpenInquiry: (track?: string) => void
 }
 
-export function Footer({ onOpenInquiry }: FooterProps) {
+export function Footer({ activeView, onSwitchView, onOpenInquiry }: FooterProps) {
+  const { scrollTo } = useLenis()
+
+  const navigateSection = (selector: string) => {
+    if (activeView !== 'portfolio') {
+      onSwitchView('portfolio', selector)
+    } else {
+      scrollTo(selector, { offset: -64 })
+    }
+  }
+
   return (
-    <footer className="py-10 md:py-12 px-5 sm:px-8 md:px-16 border-t border-white/10 bg-black">
+    <footer className="py-10 md:py-12 px-5 sm:px-8 md:px-16 bg-black print:hidden">
       <div className="flex flex-col md:flex-row justify-between items-center gap-5 md:gap-6">
         <span className="font-sans font-light text-xs tracking-[0.22em] sm:tracking-[0.25em] uppercase text-white text-center md:text-left">
           DR. POOJA RANA · PH.D. TOXICOLOGY
@@ -18,11 +31,20 @@ export function Footer({ onOpenInquiry }: FooterProps) {
         </span>
 
         <div className="flex items-center gap-2 sm:gap-3">
+          <button
+            type="button"
+            onClick={() => onSwitchView(activeView === 'cv' ? 'portfolio' : 'cv')}
+            aria-label="Full CV and Academic Dossier"
+            title="Full CV & Dossier"
+            className="p-2.5 text-white/50 hover:text-white transition-colors"
+          >
+            <FileText size={18} strokeWidth={1.5} />
+          </button>
           <a
             href="#publications"
             onClick={(e) => {
               e.preventDefault()
-              document.querySelector('#publications')?.scrollIntoView({ behavior: 'smooth' })
+              navigateSection('#publications')
             }}
             aria-label="Academic Publications"
             title="Publications"
@@ -34,7 +56,7 @@ export function Footer({ onOpenInquiry }: FooterProps) {
             href="#about"
             onClick={(e) => {
               e.preventDefault()
-              document.querySelector('#about')?.scrollIntoView({ behavior: 'smooth' })
+              navigateSection('#about')
             }}
             aria-label="Academic Credentials"
             title="Academic Profile"

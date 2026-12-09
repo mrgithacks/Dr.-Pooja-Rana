@@ -75,3 +75,33 @@
   -ms-overflow-style: none;
   scrollbar-width: none;
 }
+
+@keyframes telemetryScroll {
+  0% {
+    transform: translateX(0%);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.telemetry-marquee {
+  animation: telemetryScroll 36s linear infinite;
+}
+
+.telemetry-marquee:hover {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .telemetry-marquee {
+    animation: none;
+  }
+}
+
+@media print {
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
+}
