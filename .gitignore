@@ -1,0 +1,22 @@
+# Dependencies & build output
+node_modules/
+dist/
+.vite/
+
+# Environment & secrets
+.env
+.env.*
+
+# Logs & OS files
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
+*.crdownload
+*.tmp
+*.part
+
+# Duplicate root source downloads (served copies live in public/images/)
+/hero.png
+/about.png
+/3.png
