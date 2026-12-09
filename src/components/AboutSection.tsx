@@ -1,15 +1,25 @@
 import { useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
-import { ArrowUpRight } from 'lucide-react'
+import {
+  ArrowUpRight,
+  BookOpen,
+  FileText,
+  GraduationCap,
+  Linkedin,
+  Mail,
+} from 'lucide-react'
 import { ABOUT_IMAGE, ABOUT_PROFILE, CV_DOSSIER } from '@/data/portfolioData'
+import { useLenis } from '@/context/LenisContext'
 import { Magnetic } from '@/components/Magnetic'
 
 interface AboutSectionProps {
   onOpenCV: () => void
+  onOpenInquiry: (subject?: string) => void
 }
 
-export function AboutSection({ onOpenCV }: AboutSectionProps) {
+export function AboutSection({ onOpenCV, onOpenInquiry }: AboutSectionProps) {
   const [activeTab, setActiveTab] = useState<'biography' | 'timeline'>('biography')
+  const { scrollTo } = useLenis()
 
   return (
     <section
@@ -34,10 +44,10 @@ export function AboutSection({ onOpenCV }: AboutSectionProps) {
         </div>
 
         <motion.div
-          initial={{ opacity: 0, y: 28 }}
+          initial={{ opacity: 0, y: 24 }}
           whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: '-80px' }}
-          transition={{ duration: 0.85, delay: 0.12, ease: [0.25, 0.46, 0.45, 0.94] }}
+          viewport={{ once: true, margin: '-60px' }}
+          transition={{ duration: 0.7, ease: [0.25, 0.46, 0.45, 0.94] }}
         >
           <p className="font-sans font-light text-xs tracking-[0.3em] uppercase text-white/40 mb-4 sm:mb-6">
             {ABOUT_PROFILE.eyebrow}
@@ -46,9 +56,66 @@ export function AboutSection({ onOpenCV }: AboutSectionProps) {
           <h2 className="font-serif text-3xl md:text-4xl text-white mb-2">
             {ABOUT_PROFILE.name}
           </h2>
-          <p className="font-sans font-light text-[0.7rem] sm:text-xs tracking-[0.16em] sm:tracking-[0.18em] uppercase text-white/55 mb-6 sm:mb-8 leading-relaxed">
+          <p className="font-sans font-light text-[0.7rem] sm:text-xs tracking-[0.16em] sm:tracking-[0.18em] uppercase text-white/55 mb-5 leading-relaxed">
             {ABOUT_PROFILE.subtitle}
           </p>
+
+          {/* Direct Academic & Social Action Icons */}
+          <div
+            aria-label="Academic links and correspondence"
+            className="flex flex-wrap items-center gap-2 mb-7 pb-6 border-b border-white/10"
+          >
+            <button
+              type="button"
+              onClick={onOpenCV}
+              title="Full CV & Academic Dossier"
+              aria-label="Open Full CV and Academic Dossier"
+              className="p-2.5 border border-white/15 bg-[#050505] text-white/65 hover:text-black hover:bg-white hover:border-white transition-all"
+            >
+              <FileText size={16} strokeWidth={1.5} />
+            </button>
+            <button
+              type="button"
+              onClick={() => scrollTo('#publications', { offset: 0 })}
+              title="Selected Publications"
+              aria-label="Jump to Selected Publications"
+              className="p-2.5 border border-white/15 bg-[#050505] text-white/65 hover:text-black hover:bg-white hover:border-white transition-all"
+            >
+              <BookOpen size={16} strokeWidth={1.5} />
+            </button>
+            <a
+              href="https://scholar.google.com/scholar?q=Dr+Pooja+Rana+Forensic+Toxicology"
+              target="_blank"
+              rel="noreferrer"
+              title="Google Scholar & Academic Record"
+              aria-label="Google Scholar Profile"
+              className="p-2.5 border border-white/15 bg-[#050505] text-white/65 hover:text-black hover:bg-white hover:border-white transition-all"
+            >
+              <GraduationCap size={16} strokeWidth={1.5} />
+            </a>
+            <a
+              href="https://www.linkedin.com"
+              target="_blank"
+              rel="noreferrer"
+              title="LinkedIn Profile"
+              aria-label="LinkedIn Profile"
+              className="p-2.5 border border-white/15 bg-[#050505] text-white/65 hover:text-black hover:bg-white hover:border-white transition-all"
+            >
+              <Linkedin size={16} strokeWidth={1.5} />
+            </a>
+            <button
+              type="button"
+              onClick={() => onOpenInquiry('Direct Professor Inquiry')}
+              title="Direct Correspondence"
+              aria-label="Send Direct Correspondence"
+              className="p-2.5 border border-white/15 bg-[#050505] text-white/65 hover:text-black hover:bg-white hover:border-white transition-all"
+            >
+              <Mail size={16} strokeWidth={1.5} />
+            </button>
+            <span className="ml-auto font-mono text-[0.62rem] tracking-[0.2em] uppercase text-white/35 hidden sm:inline">
+              CV · SCHOLAR · CONTACT
+            </span>
+          </div>
 
           {/* Biography vs Academic Timeline Toggle */}
           <div

@@ -169,7 +169,10 @@ function PortfolioShell() {
             <ScrollDivider />
             <SpecialtiesSection onSelectTag={handleDisciplineTagSelect} />
             <ScrollDivider />
-            <AboutSection onOpenCV={() => switchView('cv')} />
+            <AboutSection
+              onOpenCV={() => switchView('cv')}
+              onOpenInquiry={openInquiry}
+            />
             <ScrollDivider />
             <PublicationsSection
               activeCategory={publicationCategory}

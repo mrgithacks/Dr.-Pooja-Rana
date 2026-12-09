@@ -21,6 +21,7 @@ export default defineConfig({
           three: ['three'],
           motion: ['motion'],
           radix: ['@radix-ui/react-dialog'],
+          gsap: ['gsap'],
         },
       },
     },
