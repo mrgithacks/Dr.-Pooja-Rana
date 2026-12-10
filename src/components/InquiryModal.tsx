@@ -82,7 +82,7 @@ export function InquiryModal({
           </DialogTitle>
           <DialogDescription className="font-sans font-light text-sm text-white/60">
             Prepare an academic inquiry, training briefing, or analytical research proposal for{' '}
-            {CONTACT_INFO.email} ({CONTACT_INFO.phone}).
+            {CONTACT_INFO.email}.
           </DialogDescription>
         </DialogHeader>
 

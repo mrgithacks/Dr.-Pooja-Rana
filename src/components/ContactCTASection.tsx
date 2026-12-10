@@ -22,7 +22,7 @@ const DOSSIER_INDEX = [
   {
     code: '03',
     label: 'DIRECT CORRESPONDENCE',
-    value: `${CONTACT_INFO.email} · ${CONTACT_INFO.phone}`,
+    value: CONTACT_INFO.email,
   },
   {
     code: '04',

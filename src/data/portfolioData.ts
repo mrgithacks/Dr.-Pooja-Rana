@@ -79,8 +79,6 @@ export const ABOUT_IMAGE = '/images/about-portrait.jpg'
 
 export const CONTACT_INFO = {
   email: 'poojarana.phd@gmail.com',
-  phone: '+91-7042435172',
-  phoneHref: 'tel:+917042435172',
   baseLocation: 'Phagwara, Punjab · Bikaner, Rajasthan, India',
   researchGateUrl: 'https://www.researchgate.net/profile/Pooja-Rana-24',
   linkedinUrl: 'https://www.linkedin.com/in/dr-pooja-rana-forensicscience',
