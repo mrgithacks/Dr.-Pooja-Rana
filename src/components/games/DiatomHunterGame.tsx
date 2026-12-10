@@ -1,9 +1,15 @@
 import { useEffect, useRef, useState } from 'react'
-import { Crosshair, Eye, RotateCw, Ruler, Sparkles, ZoomIn } from 'lucide-react'
+import { Crosshair, Eye, Lock, RotateCw, Ruler, Sparkles, ZoomIn } from 'lucide-react'
+import { playLabSfx, type LevelNumber } from '@/components/games/gameProgress'
 
 interface DiatomHunterGameProps {
-  onComplete: (score: number, detail: string) => void
+  level: LevelNumber
+  unlockedLevel: LevelNumber
+  muted: boolean
+  onSelectLevel: (lvl: LevelNumber) => void
+  onComplete: (level: LevelNumber, score: number, detail: string) => void
   onNextGame: () => void
+  onBackToHub: () => void
 }
 
 type DiatomShape = 'navicula' | 'cyclotella' | 'fragilaria' | 'synedra'
@@ -31,10 +37,46 @@ interface DebrisParticle {
   type: 'silt' | 'bubble'
 }
 
+interface LevelRule {
+  title: string
+  count: number
+  debrisCount: number
+  focusSlope: number
+  minSharpness: number
+  caliperTol: number
+}
+
+const LEVEL_RULES: Record<LevelNumber, LevelRule> = {
+  1: {
+    title: 'Clear Pond Reference',
+    count: 2,
+    debrisCount: 55,
+    focusSlope: 3.8,
+    minSharpness: 0.64,
+    caliperTol: 9,
+  },
+  2: {
+    title: 'Saryu Ghat Digest',
+    count: 3,
+    debrisCount: 110,
+    focusSlope: 4.9,
+    minSharpness: 0.72,
+    caliperTol: 7,
+  },
+  3: {
+    title: 'Deep Floodwater Survey',
+    count: 4,
+    debrisCount: 170,
+    focusSlope: 5.9,
+    minSharpness: 0.78,
+    caliperTol: 5,
+  },
+}
+
 const SLIDE_SIZE = 1280
 
-function createInitialDiatoms(deepSurvey: boolean): TargetDiatom[] {
-  const base: TargetDiatom[] = [
+function createLevelDiatoms(level: LevelNumber): TargetDiatom[] {
+  const pool: TargetDiatom[] = [
     {
       id: 'd1',
       genus: 'Navicula',
@@ -74,10 +116,7 @@ function createInitialDiatoms(deepSurvey: boolean): TargetDiatom[] {
       pixelSpan: 112,
       found: false,
     },
-  ]
-
-  if (deepSurvey) {
-    base.push({
+    {
       id: 'd4',
       genus: 'Synedra',
       ghat: 'Raj Ghat',
@@ -89,15 +128,15 @@ function createInitialDiatoms(deepSurvey: boolean): TargetDiatom[] {
       lengthUm: 72,
       pixelSpan: 124,
       found: false,
-    })
-  }
+    },
+  ]
 
-  return base
+  return pool.slice(0, LEVEL_RULES[level].count)
 }
 
-function createDebris(): DebrisParticle[] {
+function createDebris(count: number): DebrisParticle[] {
   const list: DebrisParticle[] = []
-  for (let i = 0; i < 120; i++) {
+  for (let i = 0; i < count; i++) {
     list.push({
       x: 80 + Math.random() * (SLIDE_SIZE - 160),
       y: 80 + Math.random() * (SLIDE_SIZE - 160),
@@ -165,7 +204,6 @@ function drawDiatomGeometry(
         ctx.beginPath()
         ctx.arc(0, 0, r * 0.56, 0, Math.PI * 2)
         ctx.stroke()
-
         for (let a = 0; a < Math.PI * 2; a += Math.PI / 10) {
           ctx.beginPath()
           ctx.moveTo(Math.cos(a) * r * 0.6, Math.sin(a) * r * 0.6)
@@ -190,7 +228,6 @@ function drawDiatomGeometry(
         }
       }
     } else {
-      // Synedra elongated needle frustule (v2.0 Deep Ghat Survey)
       const hw = d.pixelSpan / 2
       const hh = 8.5
       ctx.beginPath()
@@ -234,10 +271,17 @@ function drawDiatomGeometry(
   ctx.restore()
 }
 
-export function DiatomHunterGame({ onComplete, onNextGame }: DiatomHunterGameProps) {
+export function DiatomHunterGame({
+  level,
+  unlockedLevel,
+  muted,
+  onSelectLevel,
+  onComplete,
+  onNextGame,
+}: DiatomHunterGameProps) {
+  const rule = LEVEL_RULES[level]
   const canvasRef = useRef<HTMLCanvasElement>(null)
-  const [deepSurvey, setDeepSurvey] = useState(false)
-  const [diatoms, setDiatoms] = useState<TargetDiatom[]>(() => createInitialDiatoms(false))
+  const [diatoms, setDiatoms] = useState<TargetDiatom[]>(() => createLevelDiatoms(level))
   const [focusDepth, setFocusDepth] = useState(0.18)
   const [caliperUm, setCaliperUm] = useState(40)
   const [phaseContrast, setPhaseContrast] = useState(false)
@@ -247,12 +291,12 @@ export function DiatomHunterGame({ onComplete, onNextGame }: DiatomHunterGamePro
   const [elapsedSec, setElapsedSec] = useState(0)
   const [stagePos, setStagePos] = useState({ x: 380, y: 380 })
   const [statusMsg, setStatusMsg] = useState(
-    'Ocular v2.0 ready: Pan Saryu River slide, toggle 100× Oil for frustule detail, & match µm calipers.',
+    `Level ${level} (${rule.title}): Isolate ${rule.count} Saryu River diatom genera within ±${rule.caliperTol} µm caliper tolerance.`,
   )
 
   const cameraRef = useRef({ x: 380, y: 380, dragActive: false, lastX: 0, lastY: 0, moved: false })
-  const visitedSectorsRef = useRef<Set<string>>(new Set(['3,3']))
-  const debrisRef = useRef<DebrisParticle[]>(createDebris())
+  const visitedSectorsRef = useRef<Set<string>>(new Set(['2,2']))
+  const debrisRef = useRef<DebrisParticle[]>(createDebris(rule.debrisCount))
   const stateRef = useRef({
     diatoms,
     focusDepth,
@@ -261,6 +305,7 @@ export function DiatomHunterGame({ onComplete, onNextGame }: DiatomHunterGamePro
     oilImmersion,
     irisContrast,
     selectedId,
+    focusSlope: rule.focusSlope,
   })
   stateRef.current = {
     diatoms,
@@ -270,7 +315,24 @@ export function DiatomHunterGame({ onComplete, onNextGame }: DiatomHunterGamePro
     oilImmersion,
     irisContrast,
     selectedId,
+    focusSlope: rule.focusSlope,
   }
+
+  // Re-initialize cleanly when switching levels
+  useEffect(() => {
+    const nextRule = LEVEL_RULES[level]
+    setDiatoms(createLevelDiatoms(level))
+    debrisRef.current = createDebris(nextRule.debrisCount)
+    visitedSectorsRef.current = new Set(['2,2'])
+    cameraRef.current = { x: 380, y: 380, dragActive: false, lastX: 0, lastY: 0, moved: false }
+    setStagePos({ x: 380, y: 380 })
+    setFocusDepth(0.18)
+    setSelectedId(null)
+    setElapsedSec(0)
+    setStatusMsg(
+      `Level ${level} (${nextRule.title}): Isolate ${nextRule.count} genera (±${nextRule.caliperTol} µm tolerance).`,
+    )
+  }, [level])
 
   const foundCount = diatoms.filter((d) => d.found).length
   const allFound = foundCount === diatoms.length
@@ -284,7 +346,6 @@ export function DiatomHunterGame({ onComplete, onNextGame }: DiatomHunterGamePro
     return () => window.clearInterval(interval)
   }, [allFound])
 
-  // Render loop for circular darkfield ocular
   useEffect(() => {
     const canvas = canvasRef.current
     if (!canvas) return
@@ -303,32 +364,29 @@ export function DiatomHunterGame({ onComplete, onNextGame }: DiatomHunterGamePro
         oilImmersion: oil,
         irisContrast: iris,
         selectedId: selId,
+        focusSlope,
       } = stateRef.current
       const cam = cameraRef.current
       const zoom = oil ? 1.48 : 1.0
 
       ctx.clearRect(0, 0, size, size)
 
-      // Circular darkfield ocular mask
       ctx.save()
       ctx.beginPath()
       ctx.arc(half, half, half - 4, 0, Math.PI * 2)
       ctx.clip()
 
-      // Field background gradient
       const bg = ctx.createRadialGradient(half, half, 20, half, half, half)
       bg.addColorStop(0, pc ? '#101820' : '#0b0b0b')
       bg.addColorStop(1, '#020202')
       ctx.fillStyle = bg
       ctx.fillRect(0, 0, size, size)
 
-      // Transform into scaled slide world coordinates
       ctx.save()
       ctx.translate(half, half)
       ctx.scale(zoom, zoom)
       ctx.translate(-cam.x, -cam.y)
 
-      // Subtle slide grid lines
       ctx.strokeStyle = 'rgba(255,255,255,0.035)'
       ctx.lineWidth = 1 / zoom
       for (let gx = 0; gx <= SLIDE_SIZE; gx += 120) {
@@ -344,7 +402,6 @@ export function DiatomHunterGame({ onComplete, onNextGame }: DiatomHunterGamePro
         ctx.stroke()
       }
 
-      // Viewport-culled background silt & bubbles
       const cullRadius = (half + 40) / zoom
       const viewCullSq = cullRadius * cullRadius
       debrisRef.current.forEach((p) => {
@@ -370,16 +427,14 @@ export function DiatomHunterGame({ onComplete, onNextGame }: DiatomHunterGamePro
         ctx.restore()
       })
 
-      // Render target diatoms
       list.forEach((d) => {
         const dist = Math.abs(d.z - f)
-        const sharpness = Math.max(0, 1 - dist * 5.2)
+        const sharpness = Math.max(0, 1 - dist * focusSlope)
         drawDiatomGeometry(ctx, d, sharpness, pc, iris)
       })
 
       ctx.restore()
 
-      // Ocular center reticle & zoom-calibrated digital micrometer caliper jaws
       ctx.strokeStyle = 'rgba(255,255,255,0.22)'
       ctx.lineWidth = 1
       ctx.beginPath()
@@ -403,14 +458,12 @@ export function DiatomHunterGame({ onComplete, onNextGame }: DiatomHunterGamePro
         ctx.stroke()
       }
 
-      // Vignette ring inside lens
       const vig = ctx.createRadialGradient(half, half, half * 0.72, half, half, half)
       vig.addColorStop(0, 'rgba(0,0,0,0)')
       vig.addColorStop(1, 'rgba(0,0,0,0.88)')
       ctx.fillStyle = vig
       ctx.fillRect(0, 0, size, size)
 
-      // Ocular HUD Coordinates + Objective inside circular edge
       ctx.fillStyle = 'rgba(255,255,255,0.55)'
       ctx.font = '10px monospace'
       ctx.textAlign = 'center'
@@ -421,7 +474,6 @@ export function DiatomHunterGame({ onComplete, onNextGame }: DiatomHunterGamePro
       )
       ctx.restore()
 
-      // Outer micrometer bezel ring
       ctx.strokeStyle = 'rgba(255,255,255,0.28)'
       ctx.lineWidth = 1.5
       ctx.beginPath()
@@ -463,10 +515,10 @@ export function DiatomHunterGame({ onComplete, onNextGame }: DiatomHunterGamePro
       return
     }
     setSelectedId(hit.id)
-    const sharp = Math.max(0, 1 - Math.abs(hit.z - currentFocus) * 5.2)
-    if (sharp > 0.72) {
+    const sharp = Math.max(0, 1 - Math.abs(hit.z - currentFocus) * rule.focusSlope)
+    if (sharp >= rule.minSharpness) {
       setStatusMsg(
-        `${hit.genus} (${hit.ghat}) centered & sharp! Set micrometer jaws (~${hit.lengthUm} µm) & Lock.`,
+        `${hit.genus} (${hit.ghat}) sharp! Set micrometer jaws (~${hit.lengthUm} µm) & Lock.`,
       )
     } else {
       setStatusMsg(
@@ -520,9 +572,10 @@ export function DiatomHunterGame({ onComplete, onNextGame }: DiatomHunterGamePro
         markVisitedSector(cam.x, cam.y)
         setStagePos({ x: Math.round(cam.x), y: Math.round(cam.y) })
         setSelectedId(tapped.id)
-        const sharp = Math.max(0, 1 - Math.abs(tapped.z - focusDepth) * 5.2)
+        const sharp = Math.max(0, 1 - Math.abs(tapped.z - focusDepth) * rule.focusSlope)
+        playLabSfx('tick', muted)
         setStatusMsg(
-          sharp > 0.72
+          sharp >= rule.minSharpness
             ? `Centered ${tapped.genus} (${tapped.ghat})! Match caliper jaws & Lock.`
             : `Centered ${tapped.genus} (${tapped.ghat}). Tune Focus Depth for sharp striae.`,
         )
@@ -534,17 +587,19 @@ export function DiatomHunterGame({ onComplete, onNextGame }: DiatomHunterGamePro
 
   const handleLockSpecimen = () => {
     if (!activeTarget) return
-    const sharp = Math.max(0, 1 - Math.abs(activeTarget.z - focusDepth) * 5.2)
-    if (sharp < 0.72) {
-      setStatusMsg('Specimen is still blurred! Adjust Focus Depth before locking.')
+    const sharp = Math.max(0, 1 - Math.abs(activeTarget.z - focusDepth) * rule.focusSlope)
+    if (sharp < rule.minSharpness) {
+      playLabSfx('error', muted)
+      setStatusMsg(
+        `Still blurred (${Math.round(sharp * 100)}%)! Need ≥${Math.round(rule.minSharpness * 100)}% focus sharpness.`,
+      )
       return
     }
-    const tolerance = oilImmersion ? 8 : 6
+    const tol = oilImmersion ? rule.caliperTol + 1 : rule.caliperTol
     const calDiff = Math.abs(caliperUm - activeTarget.lengthUm)
-    if (calDiff > tolerance) {
-      setStatusMsg(
-        `Caliper jaws misaligned (${caliperUm} µm). Measure frustule span accurately (±${tolerance} µm)!`,
-      )
+    if (calDiff > tol) {
+      playLabSfx('error', muted)
+      setStatusMsg(`Caliper jaws misaligned (${caliperUm} µm). Need within ±${tol} µm!`)
       return
     }
 
@@ -556,87 +611,78 @@ export function DiatomHunterGame({ onComplete, onNextGame }: DiatomHunterGamePro
 
     const doneCount = updated.filter((d) => d.found).length
     if (doneCount === updated.length) {
-      const surveyBonus = deepSurvey ? 5 : 0
-      const precision = Math.min(
-        100,
-        Math.max(76, Math.round(96 + surveyBonus - elapsedSec * 0.2)),
-      )
-      setStatusMsg(
-        `All ${updated.length} Saryu River diatom genera isolated & verified across Ayodhya ghats!`,
-      )
+      playLabSfx('clear', muted)
+      const precision = Math.min(100, Math.max(74, Math.round(100 - elapsedSec * 0.2)))
+      setStatusMsg(`Level ${level} complete — all ${updated.length} Saryu genera verified!`)
       onComplete(
+        level,
         precision,
-        `${updated.length}/${updated.length} Genera · ${elapsedSec}s · ${precision}% Precision`,
+        `L${level}: ${updated.length}/${updated.length} Genera · ${elapsedSec}s`,
       )
     } else {
+      playLabSfx('lock', muted)
       setStatusMsg(
         `Locked ${activeTarget.genus} (${activeTarget.lengthUm} µm). ${updated.length - doneCount} genera remaining.`,
       )
     }
   }
 
-  const resetWithMode = (nextDeep: boolean) => {
-    setDeepSurvey(nextDeep)
-    setDiatoms(createInitialDiatoms(nextDeep))
-    debrisRef.current = createDebris()
+  const resetCurrentLevel = () => {
+    setDiatoms(createLevelDiatoms(level))
+    debrisRef.current = createDebris(rule.debrisCount)
     visitedSectorsRef.current = new Set(['2,2'])
     cameraRef.current = { x: 380, y: 380, dragActive: false, lastX: 0, lastY: 0, moved: false }
     setStagePos({ x: 380, y: 380 })
     setFocusDepth(0.18)
     setSelectedId(null)
     setElapsedSec(0)
-    setStatusMsg(
-      nextDeep
-        ? 'v2.0 Deep Ghat Survey (4 Genera including Synedra) mounted.'
-        : 'Saryu River Quick Survey (3 Genera) mounted.',
-    )
+    setStatusMsg(`Reset Level ${level} (${rule.title}). Pan & calibrate ocular focus.`)
   }
 
   const activeSharpness = activeTarget
-    ? Math.round(Math.max(0, 1 - Math.abs(activeTarget.z - focusDepth) * 5.2) * 100)
+    ? Math.round(Math.max(0, 1 - Math.abs(activeTarget.z - focusDepth) * rule.focusSlope) * 100)
     : 0
 
   return (
     <div className="space-y-6">
-      {/* v2.0 Mode Bar */}
+      {/* Level Stepper Bar */}
       <div className="flex flex-wrap items-center justify-between gap-3 border border-white/15 bg-[#050505] px-4 py-3">
         <div className="flex items-center gap-2.5">
           <span className="px-2 py-0.5 bg-white text-black font-mono text-[10px] tracking-[0.18em] uppercase font-semibold">
-            V2.0 OCULAR
+            V3.0 · LEVEL 0{level}
           </span>
-          <span className="font-mono text-[11px] uppercase tracking-[0.16em] text-white/60">
-            Shukla, Rana et al. (2023) · Ayodhya Ghats Diatoms
+          <span className="font-mono text-[11px] uppercase tracking-[0.16em] text-white/65">
+            {rule.title} · Shukla, Rana et al. (2023)
           </span>
         </div>
 
-        <div className="flex items-center gap-2">
-          <button
-            type="button"
-            onClick={() => resetWithMode(false)}
-            className={`px-3 py-1.5 border font-mono text-[10px] uppercase tracking-[0.16em] transition-colors ${
-              !deepSurvey
-                ? 'bg-white text-black border-white font-semibold'
-                : 'border-white/20 text-white/60 hover:text-white'
-            }`}
-          >
-            Standard · 3 Genera
-          </button>
-          <button
-            type="button"
-            onClick={() => resetWithMode(true)}
-            className={`px-3 py-1.5 border font-mono text-[10px] uppercase tracking-[0.16em] transition-colors ${
-              deepSurvey
-                ? 'bg-white text-black border-white font-semibold'
-                : 'border-white/20 text-white/60 hover:text-white'
-            }`}
-          >
-            Deep Ghat · 4 Genera
-          </button>
+        <div className="flex items-center gap-1.5">
+          {([1, 2, 3] as LevelNumber[]).map((lvl) => {
+            const locked = lvl > unlockedLevel
+            const active = lvl === level
+            return (
+              <button
+                key={lvl}
+                type="button"
+                disabled={locked}
+                onClick={() => onSelectLevel(lvl)}
+                className={`inline-flex items-center gap-1.5 px-3 py-1.5 border font-mono text-[10px] uppercase tracking-[0.16em] transition-colors ${
+                  active
+                    ? 'bg-white text-black border-white font-semibold'
+                    : locked
+                      ? 'border-white/10 text-white/25 cursor-not-allowed'
+                      : 'border-white/20 text-white/70 hover:text-white hover:border-white cursor-pointer'
+                }`}
+              >
+                {locked && <Lock size={10} />}
+                <span>Lvl 0{lvl}</span>
+              </button>
+            )
+          })}
         </div>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
-        {/* Left: Circular Darkfield Ocular Canvas */}
         <div className="lg:col-span-7 flex flex-col items-center">
           <div className="relative w-full max-w-[460px] aspect-square">
             <canvas
@@ -655,17 +701,15 @@ export function DiatomHunterGame({ onComplete, onNextGame }: DiatomHunterGamePro
           </div>
         </div>
 
-        {/* Right: Optical Console HUD v2.0 */}
         <div className="lg:col-span-5 border border-white/15 bg-[#050505] p-5 sm:p-7 space-y-5">
           <div className="flex items-center justify-between border-b border-white/10 pb-4">
             <div>
               <p className="font-mono text-[0.62rem] tracking-[0.24em] uppercase text-white/45">
-                OPTICAL CONSOLE · {elapsedSec}S ELAPSED
+                LEVEL 0{level} · {elapsedSec}S ELAPSED
               </p>
               <h2 className="font-serif italic text-2xl text-white">Saryu River Slide</h2>
             </div>
 
-            {/* Mini Stage Scan Radar */}
             <div className="flex items-center gap-3">
               <div
                 aria-label="Slide scan radar"
@@ -697,7 +741,7 @@ export function DiatomHunterGame({ onComplete, onNextGame }: DiatomHunterGamePro
                 )}
               </div>
               <div className="text-right font-mono text-xs text-white/75">
-                <span className="block text-[0.58rem] text-white/40 uppercase">Resolved</span>
+                <span className="block text-[0.58rem] text-white/40 uppercase">Found</span>
                 {foundCount}/{diatoms.length}
               </div>
             </div>
@@ -707,7 +751,6 @@ export function DiatomHunterGame({ onComplete, onNextGame }: DiatomHunterGamePro
             {statusMsg}
           </p>
 
-          {/* Z-Depth Fine Focus */}
           <div className="space-y-2">
             <div className="flex items-center justify-between font-mono text-[0.68rem] tracking-[0.18em] uppercase">
               <span className="inline-flex items-center gap-1.5 text-white/70">
@@ -735,7 +778,13 @@ export function DiatomHunterGame({ onComplete, onNextGame }: DiatomHunterGamePro
                   <span>
                     Target Sharpness ({activeTarget.genus} · {activeTarget.ghat})
                   </span>
-                  <span className={activeSharpness >= 72 ? 'text-white' : 'text-white/45'}>
+                  <span
+                    className={
+                      activeSharpness >= Math.round(rule.minSharpness * 100)
+                        ? 'text-white'
+                        : 'text-white/45'
+                    }
+                  >
                     {activeSharpness}%
                   </span>
                 </div>
@@ -749,7 +798,6 @@ export function DiatomHunterGame({ onComplete, onNextGame }: DiatomHunterGamePro
             )}
           </div>
 
-          {/* Caliper Jaws & Condenser Iris */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 border-t border-white/10">
             <div className="space-y-2">
               <div className="flex items-center justify-between font-mono text-[0.64rem] tracking-[0.16em] uppercase">
@@ -787,8 +835,7 @@ export function DiatomHunterGame({ onComplete, onNextGame }: DiatomHunterGamePro
             </div>
           </div>
 
-          {/* Genus Sector Jumpers */}
-          <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-2 gap-2 pt-2 border-t border-white/10">
+          <div className="grid grid-cols-2 gap-2 pt-2 border-t border-white/10">
             {diatoms.map((d) => (
               <button
                 key={d.id}
@@ -803,6 +850,7 @@ export function DiatomHunterGame({ onComplete, onNextGame }: DiatomHunterGamePro
                     y: Math.round(cameraRef.current.y),
                   })
                   setSelectedId(d.id)
+                  playLabSfx('tick', muted)
                   setStatusMsg(
                     `Slewed stage near ${d.genus} (${d.ghat}) — tune Focus & Caliper!`,
                   )
@@ -825,7 +873,6 @@ export function DiatomHunterGame({ onComplete, onNextGame }: DiatomHunterGamePro
             ))}
           </div>
 
-          {/* Action Row */}
           <div className="flex flex-wrap gap-2.5 pt-2">
             <button
               type="button"
@@ -839,13 +886,15 @@ export function DiatomHunterGame({ onComplete, onNextGame }: DiatomHunterGamePro
 
             <button
               type="button"
-              onClick={() => setOilImmersion((v) => !v)}
+              onClick={() => {
+                playLabSfx('tick', muted)
+                setOilImmersion((v) => !v)
+              }}
               className={`inline-flex items-center gap-1.5 border px-3.5 py-3 font-mono text-[0.65rem] tracking-[0.14em] uppercase transition-colors ${
                 oilImmersion
                   ? 'border-white bg-white text-black font-semibold'
                   : 'border-white/25 text-white/75 hover:border-white hover:text-white'
               }`}
-              title="Toggle 40x Dry / 100x Oil Objective"
             >
               <ZoomIn size={13} />
               <span>{oilImmersion ? '100×' : '40×'}</span>
@@ -853,23 +902,24 @@ export function DiatomHunterGame({ onComplete, onNextGame }: DiatomHunterGamePro
 
             <button
               type="button"
-              onClick={() => setPhaseContrast((p) => !p)}
+              onClick={() => {
+                playLabSfx('tick', muted)
+                setPhaseContrast((p) => !p)
+              }}
               className={`border px-3.5 py-3 font-mono text-[0.65rem] tracking-[0.14em] uppercase transition-colors ${
                 phaseContrast
                   ? 'border-white bg-white/15 text-white'
                   : 'border-white/25 text-white/75 hover:border-white hover:text-white'
               }`}
-              title="Toggle Darkfield / Phase Contrast"
             >
-              {phaseContrast ? 'Phase' : 'Darkfield'}
+              {phaseContrast ? 'Phase' : 'Dark'}
             </button>
 
             <button
               type="button"
-              onClick={() => resetWithMode(deepSurvey)}
+              onClick={resetCurrentLevel}
               className="border border-white/25 p-3 text-white/70 hover:border-white hover:text-white transition-colors"
               aria-label="Reset slide"
-              title="New Slide"
             >
               <RotateCw size={15} />
             </button>
@@ -880,16 +930,26 @@ export function DiatomHunterGame({ onComplete, onNextGame }: DiatomHunterGamePro
               <div className="flex items-center gap-2.5 text-white">
                 <Sparkles size={16} />
                 <span className="font-serif italic text-base">
-                  Survey Verified ({elapsedSec}s)
+                  Level 0{level} Cleared ({elapsedSec}s)
                 </span>
               </div>
-              <button
-                type="button"
-                onClick={onNextGame}
-                className="bg-white text-black px-4 py-2 font-sans text-[0.68rem] tracking-[0.18em] uppercase"
-              >
-                Next: Centrifuge →
-              </button>
+              {level < 3 ? (
+                <button
+                  type="button"
+                  onClick={() => onSelectLevel((level + 1) as LevelNumber)}
+                  className="bg-white text-black px-4 py-2 font-sans text-[0.68rem] tracking-[0.18em] uppercase"
+                >
+                  Next: Level 0{level + 1} →
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={onNextGame}
+                  className="bg-white text-black px-4 py-2 font-sans text-[0.68rem] tracking-[0.18em] uppercase"
+                >
+                  Next Lab: Centrifuge →
+                </button>
+              )}
             </div>
           )}
         </div>

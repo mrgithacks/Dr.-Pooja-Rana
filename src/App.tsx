@@ -2,6 +2,7 @@ import { Suspense, lazy, useEffect, useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import { LenisProvider, useLenis } from '@/context/LenisContext'
 import { ShutterPreloader } from '@/components/ShutterPreloader'
+import { FarewellGiftOverlay } from '@/components/FarewellGiftOverlay'
 import { GrainOverlay } from '@/components/GrainOverlay'
 import { CustomCursor } from '@/components/CustomCursor'
 import { ScrollProgress } from '@/components/ScrollProgress'
@@ -48,16 +49,18 @@ function PortfolioShell() {
   const [researchCategory, setResearchCategory] = useState<ResearchCategory>('All')
   const [publicationCategory, setPublicationCategory] = useState<PublicationCategory>('All')
   const [navbarHidden, setNavbarHidden] = useState(false)
+  const [giftBlocking, setGiftBlocking] = useState(true)
+  const [giftSeenThisSession, setGiftSeenThisSession] = useState(false)
 
   const { scrollTo, pauseScroll, resumeScroll } = useLenis()
 
   useEffect(() => {
-    if (selectedPlate || inquiryOpen || curtainState !== 'idle') {
+    if (giftBlocking || selectedPlate || inquiryOpen || curtainState !== 'idle') {
       pauseScroll()
     } else {
       resumeScroll()
     }
-  }, [selectedPlate, inquiryOpen, curtainState, pauseScroll, resumeScroll])
+  }, [giftBlocking, selectedPlate, inquiryOpen, curtainState, pauseScroll, resumeScroll])
 
   const openInquiry = (subject?: string) => {
     setInquirySubject(subject || 'General Academic / Forensic Inquiry')
@@ -123,7 +126,13 @@ function PortfolioShell() {
 
   return (
     <div className="min-h-screen bg-black text-white relative">
-      <ShutterPreloader />
+      <FarewellGiftOverlay
+        onPhaseChange={(blocking, seenNow) => {
+          setGiftBlocking(blocking)
+          if (seenNow) setGiftSeenThisSession(true)
+        }}
+      />
+      {!giftBlocking && !giftSeenThisSession && <ShutterPreloader />}
       <GrainOverlay />
       <CustomCursor />
       <ScrollProgress />
@@ -157,7 +166,7 @@ function PortfolioShell() {
       />
 
       <FloatingLanyard
-        visibleOnView={activeView === 'portfolio' && !selectedPlate && !inquiryOpen}
+        visibleOnView={activeView === 'portfolio' && !selectedPlate && !inquiryOpen && !giftBlocking}
         navbarHidden={navbarHidden}
       />
 

@@ -1,19 +1,60 @@
 import { useEffect, useRef, useState } from 'react'
 import * as THREE from 'three'
-import { Droplet, RotateCw, Scale, Sparkles } from 'lucide-react'
+import { Droplet, Lock, RotateCw, Scale, Sparkles } from 'lucide-react'
+import { playLabSfx, type LevelNumber } from '@/components/games/gameProgress'
 
 interface SoilBalance3DGameProps {
-  onComplete: (score: number, detail: string) => void
+  level: LevelNumber
+  unlockedLevel: LevelNumber
+  muted: boolean
+  onSelectLevel: (lvl: LevelNumber) => void
+  onComplete: (level: LevelNumber, score: number, detail: string) => void
+  onNextGame: () => void
   onBackToHub: () => void
 }
 
 type Stage3D = 'balance' | 'column' | 'done'
 type CameraPreset = 'overview' | 'vernier' | 'pan'
 
-const STANDARD_WEIGHTS = [10, 25, 50, 100] as const
-const TRACE_WEIGHTS = [5, 10, 25, 50, 100] as const
-const POSSIBLE_STD_TARGETS = [85, 110, 135, 160] as const
-const POSSIBLE_TRACE_TARGETS = [115, 145, 165, 195] as const
+interface SoilRule {
+  title: string
+  weights: number[]
+  targets: number[]
+  laminarMin: number
+  laminarMax: number
+  pourSpeed: number
+  turbFactor: number
+}
+
+const SOIL_LEVEL_RULES: Record<LevelNumber, SoilRule> = {
+  1: {
+    title: 'Clay Matrix Calibration',
+    weights: [10, 25, 50, 100],
+    targets: [85, 110, 135],
+    laminarMin: 30,
+    laminarMax: 70,
+    pourSpeed: 28,
+    turbFactor: 14,
+  },
+  2: {
+    title: 'Kottayam–Kollam Gradient',
+    weights: [5, 10, 25, 50, 100],
+    targets: [115, 145, 165, 195],
+    laminarMin: 35,
+    laminarMax: 65,
+    pourSpeed: 24,
+    turbFactor: 18,
+  },
+  3: {
+    title: 'Ultra-Trace Pedology (±1 mg)',
+    weights: [1, 2, 5, 10, 25, 50, 100],
+    targets: [123, 148, 174, 187],
+    laminarMin: 40,
+    laminarMax: 60,
+    pourSpeed: 21,
+    turbFactor: 26,
+  },
+}
 
 const SOIL_LEGEND = [
   { code: 'Q', label: 'Kottayam Crime Site', rho: '2.60 g/cm³', match: true },
@@ -22,13 +63,20 @@ const SOIL_LEGEND = [
   { code: 'C', label: 'Basalt Control Matrix', rho: '2.85 g/cm³', match: false },
 ]
 
-export function SoilBalance3DGame({ onComplete, onBackToHub }: SoilBalance3DGameProps) {
+export function SoilBalance3DGame({
+  level,
+  unlockedLevel,
+  muted,
+  onSelectLevel,
+  onComplete,
+  onNextGame,
+}: SoilBalance3DGameProps) {
+  const rule = SOIL_LEVEL_RULES[level]
   const mountRef = useRef<HTMLDivElement>(null)
-  const [ultraTrace, setUltraTrace] = useState(false)
   const [stage, setStage] = useState<Stage3D>('balance')
   const [camPreset, setCamPreset] = useState<CameraPreset>('overview')
   const [targetMg, setTargetMg] = useState<number>(
-    () => POSSIBLE_STD_TARGETS[Math.floor(Math.random() * POSSIBLE_STD_TARGETS.length)],
+    () => rule.targets[Math.floor(Math.random() * rule.targets.length)],
   )
   const [placedWeights, setPlacedWeights] = useState<number[]>([])
   const [flowRate, setFlowRate] = useState(50)
@@ -37,13 +85,28 @@ export function SoilBalance3DGame({ onComplete, onBackToHub }: SoilBalance3DGame
   const [grainsDropped, setGrainsDropped] = useState(false)
   const [turbidityPenalty, setTurbidityPenalty] = useState(0)
   const [statusMsg, setStatusMsg] = useState(
-    'v2.0 Rig: Stack 3D calibration discs on right pan until Vernier needle centers at 0 mg delta.',
+    `Level ${level} (${rule.title}): Zero the 3D Vernier beam at 0 mg delta.`,
   )
+
+  useEffect(() => {
+    const r = SOIL_LEVEL_RULES[level]
+    setTargetMg(r.targets[Math.floor(Math.random() * r.targets.length)])
+    setPlacedWeights([])
+    setStage('balance')
+    setCamPreset('overview')
+    setLayerProgress(0)
+    setPouring(false)
+    setGrainsDropped(false)
+    setTurbidityPenalty(0)
+    setFlowRate(50)
+    setStatusMsg(
+      `Level ${level} (${r.title}): Stack micro-weights to reach 0 mg equilibrium.`,
+    )
+  }, [level])
 
   const currentMassMg = placedWeights.reduce((sum, w) => sum + w, 0)
   const massDeltaMg = targetMg - currentMassMg
   const isEquilibrium = massDeltaMg === 0
-  const weightOptions = ultraTrace ? TRACE_WEIGHTS : STANDARD_WEIGHTS
 
   const stateRef = useRef({
     stage,
@@ -54,6 +117,8 @@ export function SoilBalance3DGame({ onComplete, onBackToHub }: SoilBalance3DGame
     flowRate,
     grainsDropped,
     camPreset,
+    laminarMin: rule.laminarMin,
+    laminarMax: rule.laminarMax,
   })
   stateRef.current = {
     stage,
@@ -64,9 +129,10 @@ export function SoilBalance3DGame({ onComplete, onBackToHub }: SoilBalance3DGame
     flowRate,
     grainsDropped,
     camPreset,
+    laminarMin: rule.laminarMin,
+    laminarMax: rule.laminarMax,
   }
 
-  // Stage 2 laminar flow pour loop
   useEffect(() => {
     if (!pouring || stage !== 'column') return
     let last = performance.now()
@@ -75,17 +141,18 @@ export function SoilBalance3DGame({ onComplete, onBackToHub }: SoilBalance3DGame
     const stepPour = (now: number) => {
       const dt = (now - last) / 1000
       last = now
-      const inLaminarBand = flowRate >= 35 && flowRate <= 65
+      const inLaminarBand = flowRate >= rule.laminarMin && flowRate <= rule.laminarMax
 
       if (!inLaminarBand) {
-        setTurbidityPenalty((p) => p + dt * 18)
+        setTurbidityPenalty((p) => p + dt * rule.turbFactor)
       }
 
       setLayerProgress((prev) => {
-        const speed = inLaminarBand ? 24 : 34
+        const speed = inLaminarBand ? rule.pourSpeed : rule.pourSpeed + 10
         const next = Math.min(100, prev + dt * speed)
         if (next >= 100) {
           setPouring(false)
+          playLabSfx('lock', muted)
           setStatusMsg(
             '5-band density column stratified! Tap Drop Evidence Grains to settle trace minerals.',
           )
@@ -98,9 +165,8 @@ export function SoilBalance3DGame({ onComplete, onBackToHub }: SoilBalance3DGame
 
     raf = requestAnimationFrame(stepPour)
     return () => cancelAnimationFrame(raf)
-  }, [pouring, stage, flowRate])
+  }, [pouring, stage, flowRate, rule.laminarMin, rule.laminarMax, rule.pourSpeed, rule.turbFactor, muted])
 
-  // Three.js 3D WebGL Scene
   useEffect(() => {
     const container = mountRef.current
     if (!container) return
@@ -130,7 +196,6 @@ export function SoilBalance3DGame({ onComplete, onBackToHub }: SoilBalance3DGame
     rim.position.set(4, 2, -3)
     scene.add(ambient, key, rim)
 
-    // Laboratory slate bench
     const bench = new THREE.Mesh(
       new THREE.BoxGeometry(10.5, 0.2, 5.2),
       new THREE.MeshStandardMaterial({ color: 0x0d0d0d, roughness: 0.85 }),
@@ -138,7 +203,6 @@ export function SoilBalance3DGame({ onComplete, onBackToHub }: SoilBalance3DGame
     bench.position.y = -1.25
     scene.add(bench)
 
-    // --- STAGE 1: 3D ANALYTICAL BALANCE WITH DRAFT SHIELD & VERNIER ---
     const balanceGroup = new THREE.Group()
     scene.add(balanceGroup)
 
@@ -159,7 +223,6 @@ export function SoilBalance3DGame({ onComplete, onBackToHub }: SoilBalance3DGame
     basePlate.position.y = -1.1
     balanceGroup.add(pillar, basePlate)
 
-    // Draft Shield Wireframe Enclosure
     const shieldGeo = new THREE.BoxGeometry(4.8, 2.95, 2.2)
     const shieldEdges = new THREE.EdgesGeometry(shieldGeo)
     const shieldLines = new THREE.LineSegments(
@@ -169,7 +232,6 @@ export function SoilBalance3DGame({ onComplete, onBackToHub }: SoilBalance3DGame
     shieldLines.position.y = 0.35
     balanceGroup.add(shieldLines)
 
-    // Illuminated Vernier Arc Scale beneath fulcrum needle
     const vernierMat = new THREE.MeshStandardMaterial({
       color: 0x52525b,
       emissive: 0x111111,
@@ -179,7 +241,6 @@ export function SoilBalance3DGame({ onComplete, onBackToHub }: SoilBalance3DGame
     vernierPlate.position.set(0, -0.55, 0.06)
     balanceGroup.add(vernierPlate)
 
-    // Pivoting beam
     const beamPivot = new THREE.Group()
     beamPivot.position.y = 1.25
     balanceGroup.add(beamPivot)
@@ -192,7 +253,6 @@ export function SoilBalance3DGame({ onComplete, onBackToHub }: SoilBalance3DGame
     fulcrumNeedle.position.y = -0.5
     beamPivot.add(fulcrumNeedle)
 
-    // Left Pan & Kottayam Unknown Soil Specimen
     const leftPanGroup = new THREE.Group()
     leftPanGroup.position.set(-1.65, 0, 0)
     beamPivot.add(leftPanGroup)
@@ -208,7 +268,6 @@ export function SoilBalance3DGame({ onComplete, onBackToHub }: SoilBalance3DGame
     soilChunk.position.y = -0.92
     leftPanGroup.add(rodL, panL, soilChunk)
 
-    // Right Pan & Calibration Disc Stack
     const rightPanGroup = new THREE.Group()
     rightPanGroup.position.set(1.65, 0, 0)
     beamPivot.add(rightPanGroup)
@@ -221,7 +280,6 @@ export function SoilBalance3DGame({ onComplete, onBackToHub }: SoilBalance3DGame
     weightsStackGroup.position.y = -1.12
     rightPanGroup.add(rodR, panR, weightsStackGroup)
 
-    // --- STAGE 2: 5-STRATA 3D DENSITY COLUMN ---
     const columnGroup = new THREE.Group()
     columnGroup.visible = false
     scene.add(columnGroup)
@@ -260,7 +318,6 @@ export function SoilBalance3DGame({ onComplete, onBackToHub }: SoilBalance3DGame
       return m
     })
 
-    // 4 Soil grains (lighter 2.25 floats higher at +0.46; Q & S match at 2.60 -> -0.16; heavy 2.85 sinks to -0.78)
     const grainTargetsY = [-0.16, -0.16, 0.46, -0.78]
     const grains = [-0.28, -0.08, 0.14, 0.32].map((gx, idx) => {
       const isMatch = idx < 2
@@ -277,7 +334,6 @@ export function SoilBalance3DGame({ onComplete, onBackToHub }: SoilBalance3DGame
       return g
     })
 
-    // Turbulent suspended dust specks (visible when pouring outside laminar band)
     const turbSpecks: THREE.Mesh[] = []
     for (let i = 0; i < 18; i++) {
       const m = new THREE.Mesh(
@@ -353,7 +409,6 @@ export function SoilBalance3DGame({ onComplete, onBackToHub }: SoilBalance3DGame
       last = now
       const s = stateRef.current
 
-      // Smooth preset target camera position + orbit offset
       let targetDist = 7.6
       let lookY = 0.4
       let baseY = 2.2
@@ -389,8 +444,8 @@ export function SoilBalance3DGame({ onComplete, onBackToHub }: SoilBalance3DGame
           }
           let curY = 0
           s.placedWeights.forEach((w, idx) => {
-            const radius = 0.1 + (w / 100) * 0.22
-            const h = 0.05 + (w / 100) * 0.045
+            const radius = 0.085 + (w / 100) * 0.22
+            const h = 0.045 + (w / 100) * 0.045
             const disc = new THREE.Mesh(
               new THREE.CylinderGeometry(radius, radius, h, 20),
               chromeMat,
@@ -419,8 +474,7 @@ export function SoilBalance3DGame({ onComplete, onBackToHub }: SoilBalance3DGame
           mesh.scale.y = Math.max(0.001, local)
         })
 
-        // Turbulent shimmer if pouring fast or slow outside 35–65%
-        const turbulent = s.pouring && (s.flowRate < 35 || s.flowRate > 65)
+        const turbulent = s.pouring && (s.flowRate < s.laminarMin || s.flowRate > s.laminarMax)
         turbSpecks.forEach((sp, i) => {
           sp.visible = turbulent
           if (turbulent) {
@@ -485,47 +539,45 @@ export function SoilBalance3DGame({ onComplete, onBackToHub }: SoilBalance3DGame
 
   const addWeight = (mg: number) => {
     if (stage !== 'balance') return
+    playLabSfx('tick', muted)
     setPlacedWeights((prev) => [...prev, mg])
   }
 
   const removeLastWeight = () => {
     if (stage !== 'balance') return
+    playLabSfx('tick', muted)
     setPlacedWeights((prev) => prev.slice(0, -1))
   }
 
   const handleLockEquilibrium = () => {
     if (!isEquilibrium) {
+      playLabSfx('error', muted)
       setStatusMsg(
         `Imbalance remaining: ${massDeltaMg > 0 ? `+${massDeltaMg}` : massDeltaMg} mg. Center beam at 0 mg!`,
       )
       return
     }
+    playLabSfx('lock', muted)
     setStage('column')
     setStatusMsg(
-      'Equilibrium locked! Hold Pour inside the 35–65% laminar band to stratify the 5-band column.',
+      `Equilibrium locked! Keep flow inside ${rule.laminarMin}–${rule.laminarMax}% while holding Pour.`,
     )
   }
 
   const handleDropGrains = () => {
     if (layerProgress < 100 || grainsDropped) return
     setGrainsDropped(true)
-    const bonus = ultraTrace ? 4 : 0
-    const precision = Math.min(100, Math.max(72, Math.round(96 + bonus - turbidityPenalty)))
+    const precision = Math.min(100, Math.max(70, Math.round(100 - turbidityPenalty)))
     setStage('done')
+    playLabSfx('clear', muted)
     setStatusMsg(
-      `Neutral buoyancy settled! Suspect Boot Soil (S) matched Kottayam Crime Site (Q) at 2.60 g/cm³ (${precision}% laminar clarity).`,
+      `Level ${level} complete — Suspect Boot (S) matched Kottayam Site (Q) at 2.60 g/cm³ (${precision}% clarity).`,
     )
-    onComplete(
-      precision,
-      `${targetMg} mg ${ultraTrace ? 'Ultra-Trace' : 'Std'} · ${precision}% Clarity`,
-    )
+    onComplete(level, precision, `L${level}: ${targetMg} mg · ${precision}% Clarity`)
   }
 
-  const resetGame = (nextUltra = ultraTrace) => {
-    setUltraTrace(nextUltra)
-    const pool = nextUltra ? POSSIBLE_TRACE_TARGETS : POSSIBLE_STD_TARGETS
-    const nextTarget = pool[Math.floor(Math.random() * pool.length)]
-    setTargetMg(nextTarget)
+  const resetCurrentLevel = () => {
+    setTargetMg(rule.targets[Math.floor(Math.random() * rule.targets.length)])
     setPlacedWeights([])
     setStage('balance')
     setCamPreset('overview')
@@ -533,54 +585,48 @@ export function SoilBalance3DGame({ onComplete, onBackToHub }: SoilBalance3DGame
     setPouring(false)
     setGrainsDropped(false)
     setTurbidityPenalty(0)
-    setStatusMsg(
-      nextUltra
-        ? 'Ultra-Trace mode (±5 mg discs): Zero the analytical beam at 0 mg delta.'
-        : 'Standard mode: Add calibrated 3D micro-weights to reach 0 mg delta.',
-    )
+    setStatusMsg(`Reset L${level} (${rule.title}). Balance 3D beam to 0 mg delta.`)
   }
 
   return (
     <div className="space-y-6">
-      {/* v2.0 Mode Bar */}
       <div className="flex flex-wrap items-center justify-between gap-3 border border-white/15 bg-[#050505] px-4 py-3">
         <div className="flex items-center gap-2.5">
           <span className="px-2 py-0.5 bg-white text-black font-mono text-[10px] tracking-[0.18em] uppercase font-semibold">
-            V2.0 3D WEBGL
+            V3.0 · LEVEL 0{level}
           </span>
-          <span className="font-mono text-[11px] uppercase tracking-[0.16em] text-white/60">
-            Kurian, Rana &amp; Kesharwani (2024) · Kottayam–Kollam Soil Provenance
+          <span className="font-mono text-[11px] uppercase tracking-[0.16em] text-white/65">
+            {rule.title} · Laminar Window {rule.laminarMin}–{rule.laminarMax}%
           </span>
         </div>
 
-        <div className="flex items-center gap-2">
-          <button
-            type="button"
-            onClick={() => resetGame(false)}
-            className={`px-3 py-1.5 border font-mono text-[10px] uppercase tracking-[0.16em] transition-colors ${
-              !ultraTrace
-                ? 'bg-white text-black border-white font-semibold'
-                : 'border-white/20 text-white/60 hover:text-white'
-            }`}
-          >
-            Standard (±10mg)
-          </button>
-          <button
-            type="button"
-            onClick={() => resetGame(true)}
-            className={`px-3 py-1.5 border font-mono text-[10px] uppercase tracking-[0.16em] transition-colors ${
-              ultraTrace
-                ? 'bg-white text-black border-white font-semibold'
-                : 'border-white/20 text-white/60 hover:text-white'
-            }`}
-          >
-            Ultra-Trace (±5mg)
-          </button>
+        <div className="flex items-center gap-1.5">
+          {([1, 2, 3] as LevelNumber[]).map((lvl) => {
+            const locked = lvl > unlockedLevel
+            const active = lvl === level
+            return (
+              <button
+                key={lvl}
+                type="button"
+                disabled={locked}
+                onClick={() => onSelectLevel(lvl)}
+                className={`inline-flex items-center gap-1.5 px-3 py-1.5 border font-mono text-[10px] uppercase tracking-[0.16em] transition-colors ${
+                  active
+                    ? 'bg-white text-black border-white font-semibold'
+                    : locked
+                      ? 'border-white/10 text-white/25 cursor-not-allowed'
+                      : 'border-white/20 text-white/70 hover:text-white hover:border-white cursor-pointer'
+                }`}
+              >
+                {locked && <Lock size={10} />}
+                <span>Lvl 0{lvl}</span>
+              </button>
+            )
+          })}
         </div>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
-        {/* Left: Real-Time Three.js 3D Stage */}
         <div className="lg:col-span-7 border border-white/15 bg-[#040404] relative min-h-[300px] sm:min-h-[450px] overflow-hidden">
           <div
             ref={mountRef}
@@ -595,7 +641,6 @@ export function SoilBalance3DGame({ onComplete, onBackToHub }: SoilBalance3DGame
             <span className="shrink-0">DRAG TO ORBIT · WEBGL</span>
           </div>
 
-          {/* 3D Camera Preset Bar in Stage 1 */}
           {stage === 'balance' && (
             <div className="absolute bottom-3 left-3 flex flex-wrap gap-1.5">
               {(
@@ -622,7 +667,6 @@ export function SoilBalance3DGame({ onComplete, onBackToHub }: SoilBalance3DGame
           )}
         </div>
 
-        {/* Right: 3D Lab Controls v2.0 */}
         <div className="lg:col-span-5 border border-white/15 bg-[#050505] p-6 sm:p-7 flex flex-col justify-between gap-5">
           <div className="space-y-5">
             <div className="flex items-center justify-between border-b border-white/10 pb-4">
@@ -664,19 +708,15 @@ export function SoilBalance3DGame({ onComplete, onBackToHub }: SoilBalance3DGame
 
                 <div className="space-y-2">
                   <p className="font-mono text-[0.62rem] tracking-[0.2em] uppercase text-white/45">
-                    Tap 3D Brass Calibration Discs to Add
+                    Tap 3D Calibration Discs to Add (mg)
                   </p>
-                  <div
-                    className={`grid gap-2 ${
-                      ultraTrace ? 'grid-cols-5' : 'grid-cols-4'
-                    }`}
-                  >
-                    {weightOptions.map((w) => (
+                  <div className="flex flex-wrap gap-2">
+                    {rule.weights.map((w) => (
                       <button
                         key={w}
                         type="button"
                         onClick={() => addWeight(w)}
-                        className="border border-white/25 bg-black hover:bg-white hover:text-black py-3 font-mono text-xs transition-colors"
+                        className="flex-1 min-w-[54px] border border-white/25 bg-black hover:bg-white hover:text-black py-3 font-mono text-xs transition-colors"
                       >
                         +{w}
                       </button>
@@ -707,10 +747,14 @@ export function SoilBalance3DGame({ onComplete, onBackToHub }: SoilBalance3DGame
               <div className="space-y-4">
                 <div className="space-y-2">
                   <div className="flex justify-between font-mono text-xs uppercase text-white/65">
-                    <span>Laminar Pour Throttle (35–65%)</span>
+                    <span>
+                      Laminar Pour ({rule.laminarMin}–{rule.laminarMax}%)
+                    </span>
                     <span
                       className={
-                        flowRate >= 35 && flowRate <= 65 ? 'text-white' : 'text-white/50'
+                        flowRate >= rule.laminarMin && flowRate <= rule.laminarMax
+                          ? 'text-white'
+                          : 'text-white/50'
                       }
                     >
                       {flowRate}%
@@ -732,12 +776,11 @@ export function SoilBalance3DGame({ onComplete, onBackToHub }: SoilBalance3DGame
                     />
                   </div>
                   <p className="font-mono text-[0.62rem] text-white/45 uppercase">
-                    Stratification: {Math.round(layerProgress)}% · Turbulence Penalty:{' '}
+                    Stratification: {Math.round(layerProgress)}% · Turbidity:{' '}
                     {Math.round(turbidityPenalty)}
                   </p>
                 </div>
 
-                {/* Soil Provenance Band Legend */}
                 <div className="grid grid-cols-2 gap-1.5 pt-1">
                   {SOIL_LEGEND.map((item) => (
                     <div
@@ -781,7 +824,7 @@ export function SoilBalance3DGame({ onComplete, onBackToHub }: SoilBalance3DGame
 
                   <button
                     type="button"
-                    onClick={() => resetGame(ultraTrace)}
+                    onClick={resetCurrentLevel}
                     className="border border-white/25 p-4 text-white/70 hover:border-white hover:text-white"
                     aria-label="Reset 3D lab"
                   >
@@ -796,15 +839,27 @@ export function SoilBalance3DGame({ onComplete, onBackToHub }: SoilBalance3DGame
             <div className="border border-white bg-black p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div className="flex items-center gap-2 text-white">
                 <Sparkles size={16} />
-                <span className="font-serif italic text-base">3D Case Verified</span>
+                <span className="font-serif italic text-base">
+                  Level 0{level} Verified
+                </span>
               </div>
-              <button
-                type="button"
-                onClick={onBackToHub}
-                className="bg-white text-black px-4 py-2 font-sans text-[0.68rem] tracking-[0.18em] uppercase"
-              >
-                All Lab Games →
-              </button>
+              {level < 3 ? (
+                <button
+                  type="button"
+                  onClick={() => onSelectLevel((level + 1) as LevelNumber)}
+                  className="bg-white text-black px-4 py-2 font-sans text-[0.68rem] tracking-[0.18em] uppercase"
+                >
+                  Next: Level 0{level + 1} →
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={onNextGame}
+                  className="bg-white text-black px-4 py-2 font-sans text-[0.68rem] tracking-[0.18em] uppercase"
+                >
+                  Next Lab: VSC Document →
+                </button>
+              )}
             </div>
           )}
         </div>

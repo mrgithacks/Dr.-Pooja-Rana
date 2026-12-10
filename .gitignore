@@ -16,7 +16,8 @@ Thumbs.db
 *.tmp
 *.part
 
-# Duplicate root source downloads (served copies live in public/images/)
+# Duplicate root source downloads & private source CV PDF (portfolio code holds verified data)
 /hero.png
 /about.png
 /3.png
+/Dr. Pooja Rana-1.pdf

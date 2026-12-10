@@ -1,8 +1,18 @@
 import { motion } from 'motion/react'
-import { ArrowUpRight, FlaskConical, Gamepad2, Microscope, Scale } from 'lucide-react'
+import {
+  Activity,
+  ArrowUpRight,
+  Eye,
+  Flashlight,
+  FlaskConical,
+  Gamepad2,
+  Microscope,
+  Scale,
+} from 'lucide-react'
 import { Magnetic } from '@/components/Magnetic'
+import type { GameId } from '@/components/games/gameProgress'
 
-export type GameId = 'diatom' | 'centrifuge' | 'soil3d'
+export type { GameId } from '@/components/games/gameProgress'
 
 interface GamePromoSectionProps {
   onOpenGames: (gameId?: GameId) => void
@@ -12,23 +22,26 @@ const GAME_PREVIEWS: {
   id: GameId
   code: string
   mode: string
+  levels: string
   title: string
   mechanic: string
   icon: typeof Microscope
 }[] = [
   {
     id: 'diatom',
-    code: 'LAB 01 · v2.0',
+    code: 'LAB 01 · V3.0',
     mode: '40×/100× OCULAR',
+    levels: 'LEVELS 01–03',
     title: 'Darkfield Diatom Hunter',
     mechanic:
-      'Pan Saryu River slides with scan radar, toggle 100× oil immersion & dial µm calipers',
+      'Pan Saryu River slides with scan radar, tune Z-focus optics & match µm calipers',
     icon: Microscope,
   },
   {
     id: 'centrifuge',
-    code: 'LAB 02 · v2.0',
-    mode: 'VECTOR + ICP-MS',
+    code: 'LAB 02 · V3.0',
+    mode: 'ROTOR + ICP-MS',
+    levels: 'LEVELS 01–03',
     title: 'Centrifuge & ICP-MS Lab',
     mechanic:
       'Aspirate acid digests, zero 8-well vector imbalance & lock energy drink m/z spikes',
@@ -36,12 +49,43 @@ const GAME_PREVIEWS: {
   },
   {
     id: 'soil3d',
-    code: 'LAB 03 · v2.0',
+    code: 'LAB 03 · V3.0',
     mode: '3D WEBGL VERNIER',
+    levels: 'LEVELS 01–03',
     title: '3D Pedology & Balance',
     mechanic:
-      'Equilibrate 3D draft-shield pan weights & stratify 5-band Kerala soil columns',
+      'Balance 3D draft-shield discs (±1 mg) & stratify 5-band Kerala soil columns',
     icon: Scale,
+  },
+  {
+    id: 'vsc',
+    code: 'LAB 04 · NEW',
+    mode: 'UV / IR / OBLIQUE',
+    levels: 'LEVELS 01–03',
+    title: 'VSC Questioned Document',
+    mechanic:
+      'Sweep 254–880 nm spectral light & raking shadows to uncover forged ink & erasures',
+    icon: Eye,
+  },
+  {
+    id: 'ftir',
+    code: 'LAB 05 · NEW',
+    mode: 'FTIR & UV-VIS',
+    levels: 'LEVELS 01–03',
+    title: 'Spectral Interferometer',
+    mechanic:
+      'Align grating wavelength, slit width & gain to lock botanical poison & drink spectra',
+    icon: Activity,
+  },
+  {
+    id: 'luminol',
+    code: 'LAB 06 · NEW',
+    mode: '3D DARKROOM LASER',
+    levels: 'LEVELS 01–03',
+    title: '3D Luminol & Trajectory',
+    mechanic:
+      'Sweep 3D UV beam across evidence bench & converge trajectory lasers in darkroom',
+    icon: Flashlight,
   },
 ]
 
@@ -62,14 +106,15 @@ export function GamePromoSection({ onOpenGames }: GamePromoSectionProps) {
           <div>
             <p className="font-mono text-[0.68rem] tracking-[0.28em] uppercase text-white/50 mb-3 inline-flex items-center gap-2">
               <Gamepad2 size={14} />
-              <span>TIME PASS GAMES · V2.0 EDITION</span>
+              <span>TIME PASS GAMES · 6 LEVEL-WISE LABS (18 STAGES)</span>
             </p>
             <h2 className="font-serif italic text-3xl sm:text-4xl md:text-5xl text-white">
               Step Inside the Lab.
             </h2>
             <p className="mt-3 font-sans font-light text-sm text-white/60 max-w-2xl leading-relaxed">
-              Three v2.0 tactile 2D &amp; 3D forensic simulations built around Dr. Pooja Rana&apos;s
-              published Saryu River diatom, energy drink ICP-MS, and Kerala pedology research.
+              Six progressive, tactile 2D &amp; 3D forensic simulations across Levels 01–03—from
+              Saryu River diatoms &amp; energy drink ICP-MS to VSC document inspection, FTIR optics,
+              and 3D luminol triangulation.
             </p>
           </div>
 
@@ -79,13 +124,13 @@ export function GamePromoSection({ onOpenGames }: GamePromoSectionProps) {
               onClick={() => onOpenGames()}
               className="w-full lg:w-auto inline-flex items-center justify-center gap-2.5 bg-white text-black px-7 py-4 font-sans font-medium text-xs tracking-[0.2em] uppercase hover:bg-white/90 transition-colors"
             >
-              <span>Time Pass Games</span>
+              <span>Open 6-Lab Arcade (v3.0)</span>
               <ArrowUpRight size={15} />
             </button>
           </Magnetic>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-px bg-white/10 mt-8 border border-white/10">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-px bg-white/10 mt-8 border border-white/10">
           {GAME_PREVIEWS.map((game) => {
             const Icon = game.icon
             return (
@@ -97,7 +142,7 @@ export function GamePromoSection({ onOpenGames }: GamePromoSectionProps) {
               >
                 <div>
                   <div className="flex items-center justify-between gap-2 mb-5">
-                    <span className="font-mono text-[0.62rem] tracking-[0.22em] uppercase text-white/45">
+                    <span className="font-mono text-[0.6rem] tracking-[0.2em] uppercase text-white/50">
                       {game.code} · {game.mode}
                     </span>
                     <Icon
@@ -114,10 +159,15 @@ export function GamePromoSection({ onOpenGames }: GamePromoSectionProps) {
                   </p>
                 </div>
 
-                <span className="inline-flex items-center gap-1.5 font-mono text-[0.65rem] tracking-[0.2em] uppercase text-white/70 group-hover:text-white">
-                  <span>Launch Screen</span>
-                  <ArrowUpRight size={13} />
-                </span>
+                <div className="flex items-center justify-between gap-2 pt-2 border-t border-white/10">
+                  <span className="font-mono text-[0.58rem] tracking-[0.18em] uppercase text-white/40">
+                    {game.levels}
+                  </span>
+                  <span className="inline-flex items-center gap-1.5 font-mono text-[0.65rem] tracking-[0.2em] uppercase text-white/75 group-hover:text-white">
+                    <span>Launch Screen</span>
+                    <ArrowUpRight size={13} />
+                  </span>
+                </div>
               </button>
             )
           })}
