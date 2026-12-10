@@ -51,7 +51,7 @@ export function HeroSection() {
             transition={{ duration: 0.65, delay: 0.15, ease: [0.25, 0.46, 0.45, 0.94] }}
             className="font-sans font-light text-[0.65rem] sm:text-xs tracking-[0.22em] sm:tracking-[0.3em] uppercase text-white/75 mb-3 sm:mb-4 leading-relaxed"
           >
-            PROFESSOR OF FORENSIC SCIENCE · PH.D. IN TOXICOLOGY
+            ASSISTANT PROFESSOR · PH.D., UGC-NET, JRF/SRF (FORENSIC SCIENCE)
           </motion.p>
 
           <h1
@@ -84,7 +84,7 @@ export function HeroSection() {
           >
             <span>Dr. Pooja Rana</span>
             <span className="h-[1px] w-6 sm:w-8 bg-white/30" aria-hidden="true" />
-            <span>Toxicology · Analytical Chemistry · Trace Evidence</span>
+            <span>Forensic Chemistry · Toxicology · Food Forensics · ICP-MS</span>
           </motion.div>
         </div>
       </div>

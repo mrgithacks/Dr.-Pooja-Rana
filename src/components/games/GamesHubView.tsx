@@ -45,12 +45,14 @@ type StoredScores = Partial<Record<GameId, StoredScoreRecord>>
 interface GameMetadata {
   id: GameId
   code: string
+  version: string
   title: string
   subtitle: string
   instrument: string
   modality: string
   duration: string
   description: string
+  v2Upgrades: string[]
   instructions: string[]
 }
 
@@ -58,54 +60,79 @@ const GAME_CATALOG: GameMetadata[] = [
   {
     id: 'diatom',
     code: 'SIM · 01',
+    version: 'v2.0',
     title: 'Darkfield Diatom Hunter',
-    subtitle: 'Forensic Limnology · Z-Plane Micrometry',
-    instrument: '2D Optical Ocular · Darkfield & Phase Contrast',
-    modality: '2D HTML5 Canvas',
+    subtitle: 'Saryu River Limnology · Z-Plane Micrometry',
+    instrument: '40× / 100× Oil Objective · Stage Scan Radar',
+    modality: '2D Canvas v2.0',
     duration: '~2 Min',
     description:
-      'Pan across simulated post-mortem tissue digest slides, turn the Z-depth fine focus dial until frustule striations snap razor sharp, and match digital micrometer caliper jaws to valve length.',
+      'Pan across simulated Saryu River tissue-digest slides across Guptar, Ram Ki Paidi, Naya, & Raj Ghats. Dial Z-depth focus until frustules snap razor sharp and verify micrometer span.',
+    v2Upgrades: [
+      '40× Dry & 100× Oil zoom',
+      '4-Genus Deep Ghat Survey (Synedra)',
+      'Condenser Iris & Stage Scan Radar',
+    ],
     instructions: [
-      'Drag inside the circular ocular eyepiece (or tap a genus sector) to center Navicula, Cyclotella, or Fragilaria under the reticle.',
-      'Adjust Z-Depth Fine Focus until optical blur disappears and frustule sharpness peaks.',
-      'Slide the Caliper Jaw Span (µm) across the valve length and tap Lock Specimen.',
-      'Toggle Darkfield / Phase Contrast lighting whenever silt glare obscures faint frustule striae.',
+      'Choose Standard (3 Genera) or Deep Ghat Survey (4 Genera including Synedra) and drag inside the circular ocular to pan across the slide.',
+      'Adjust Z-Depth Fine Focus until optical blur disappears and the sharpness meter climbs past 72%.',
+      'Toggle 100× Oil Immersion and Condenser Iris when high-contrast frustule striae need sharper separation.',
+      'Slide the digital Caliper (µm) across the valve length and tap Lock Specimen.',
     ],
   },
   {
     id: 'centrifuge',
     code: 'SIM · 02',
-    title: 'Centrifuge & HR-ICP-MS Lab',
-    subtitle: 'Sample Prep · Rotor Symmetry · Mass Spectrometry',
-    instrument: 'GSAP Rotor Physics · Live m/z Oscilloscope',
-    modality: 'GSAP + 2D Canvas',
+    version: 'v2.0',
+    title: 'Centrifuge & ICP-MS Lab',
+    subtitle: 'Energy Drink Acid Digestion · Rotor Symmetry · ICP-MS',
+    instrument: 'Radial Vector Radar · Live m/z Oscilloscope',
+    modality: 'GSAP + Canvas v2.0',
     duration: '~3 Min',
     description:
-      'Execute a three-stage heavy-metal digestion protocol: aspirate precise acid aliquots via press-and-hold pipetting, counter-balance an 8-bucket centrifuge rotor, and intercept live isotopic spikes.',
+      'Execute a three-stage heavy-metal & nutrient protocol modeled on published energy drink studies: aspirate acid aliquots, counter-balance an 8-well centrifuge rotor via live vector arrows, and capture ICP-MS ion peaks.',
+    v2Upgrades: [
+      'High-Res 4-Ion Mode (64 Zn + As, CAF, Pb)',
+      'Live Rotor Imbalance Vector Arrow & RCF',
+      'Real-Time SNR dB Spectral Trace',
+    ],
     instructions: [
-      'Stage 01: Press and hold the Micropipette plunger until meniscus fill lands inside 475–525 µL, then release promptly.',
-      'Stage 02: Place specimen tubes in opposing buckets around the 8-slot rotor so vector imbalance drops to zero before spinning.',
-      'Stage 03: Watch the real-time HR-ICP-MS trace and tap Capture the instant Arsenic (75 As), Stimulant (138 CAF), or Lead (208 Pb) peaks cross the crosshair.',
+      'Stage 01: Press and hold Aspirate until meniscus reaches the calibrated target band (475–525 µL or 485–515 µL in High-Res).',
+      'Stage 02: Seat all 4 specimen tubes diagonally across the 8-slot rotor until the central vector needle collapses to 0.00 g, then Spin 12,000 RPM.',
+      'Stage 03: Watch the live ICP-MS trace and tap Capture when 64 Zn, 75 As, 138 CAF, or 208 Pb cross the crosshair.',
     ],
   },
   {
     id: 'soil3d',
     code: 'SIM · 03',
-    title: '3D Pedology & Analytical Balance',
-    subtitle: 'Gravimetric Calibration · Bromoform Density Column',
-    instrument: 'Three.js WebGL · Spring-Damped Lever & Settling Physics',
-    modality: 'Real-Time 3D WebGL',
+    version: 'v2.0',
+    title: '3D Pedology & Balance',
+    subtitle: 'Kottayam–Kollam Soil Provenance · 5-Strata Column',
+    instrument: 'Three.js Draft-Shield Balance · Turbulent Settling',
+    modality: '3D WebGL v2.0',
     duration: '~3 Min',
     description:
-      'Step inside a real-time 3D WebGL bay: balance an enclosed analytical beam using stackable milligram weights, then throttle laminar pouring inside a 3D bromoform density-gradient column.',
+      'Step inside an interactive 3D instrumentation bay: balance a draft-shielded vernier beam with ±5 mg/±10 mg discs, then stratify a 5-band heavy-liquid column with 3D turbulence physics.',
+    v2Upgrades: [
+      '3D Draft Shield + Illuminated Vernier Arc',
+      'Ultra-Trace (±5 mg) Discs & Camera Presets',
+      '5-Band Column & 3D Turbulence Particle Swirl',
+    ],
     instructions: [
-      'Stage 01: Tap +10, +25, +50, or +100 mg buttons to stack 3D disc weights onto the right pan until Delta equals 0 mg.',
-      'Watch the spring-damped analytical beam settle and tap Lock Equilibrium at zero imbalance.',
-      'Stage 02: Keep Laminar Pour Throttle inside 35–65% while holding Pour to stratify the 3D density column without turbulence.',
-      'Tap Drop Evidence Grains once stratified to settle soil mineral octahedra into buoyant bands.',
+      'Stage 01: Drag the 3D scene to orbit or use Camera Presets, then tap micro-weight buttons to zero the beam Delta at 0 mg.',
+      'Tap Lock Equilibrium once the vernier needle illuminates at center.',
+      'Stage 02: Hold Pour Gradient while keeping Laminar Throttle inside 35–65% to build a clear 5-band column without 3D swirl turbidity.',
+      'Tap Drop Evidence Grains to compare Kottayam Crime Site (Q) and Suspect Footwear (S) buoyant density.',
     ],
   },
 ]
+
+function getBenchRank(avg: number | null, cleared: number): string {
+  if (cleared === 0 || avg === null) return 'Lab Induction Ready'
+  if (cleared === 3 && avg >= 92) return 'Chief Forensic Examiner'
+  if (cleared >= 2 && avg >= 85) return 'Senior Toxicology Fellow'
+  return 'Forensic Bench Analyst'
+}
 
 function readStoredScores(): StoredScores {
   try {
@@ -203,6 +230,8 @@ export function GamesHubView({
         )
       : null
 
+  const rankTitle = getBenchRank(averagePrecision, completedCount)
+
   return (
     <div className="min-h-screen bg-black text-white pt-16 pb-20">
       {/* Sticky Sub-Toolbar inside Dedicated Games Page */}
@@ -240,13 +269,11 @@ export function GamesHubView({
             )}
           </div>
 
-          {/* Center / Title Context when inside an active game */}
           {currentMeta ? (
             <div className="hidden lg:flex items-center gap-3 text-center">
-              <span className="text-[10px] font-mono tracking-[0.22em] text-white/45 uppercase">
-                {currentMeta.code}
+              <span className="px-2 py-0.5 bg-white text-black text-[10px] font-mono uppercase tracking-[0.18em] font-semibold">
+                {currentMeta.version}
               </span>
-              <span className="w-1 h-1 rounded-full bg-white/30" />
               <span className="font-serif italic text-base text-white">
                 {currentMeta.title}
               </span>
@@ -258,7 +285,7 @@ export function GamesHubView({
           ) : (
             <div className="hidden md:flex items-center gap-2 text-[11px] font-mono uppercase tracking-[0.22em] text-white/50">
               <Compass className="w-3.5 h-3.5 text-white/60" />
-              <span>Tactile Simulation Suite · Zero Multiple Choice</span>
+              <span>v2.0 Bench Suite · Clear {completedCount}/3 · {rankTitle}</span>
             </div>
           )}
 
@@ -314,7 +341,7 @@ export function GamesHubView({
                   <>
                     <span className="w-px h-3 bg-white/20" />
                     <span>
-                      Mean Precision:{' '}
+                      Mean:{' '}
                       <strong className="text-white">{averagePrecision}%</strong>
                     </span>
                   </>
@@ -324,7 +351,7 @@ export function GamesHubView({
           </div>
         </div>
 
-        {/* Collapsible How-to-Play Protocol Drawer inside active game */}
+        {/* Collapsible How-to-Play Protocol Drawer */}
         <AnimatePresence>
           {currentMeta && guideOpen && (
             <motion.div
@@ -365,11 +392,10 @@ export function GamesHubView({
             transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
             className="max-w-[1440px] mx-auto px-4 sm:px-8 md:px-16 pt-6 sm:pt-8"
           >
-            {/* Mobile / Tablet Game Header */}
             <div className="lg:hidden mb-5 pb-4 border-b border-white/10">
               <div className="flex items-center justify-between gap-2 mb-1.5">
                 <span className="text-[10px] font-mono tracking-[0.22em] text-white/50 uppercase">
-                  {currentMeta.code} · {currentMeta.modality}
+                  {currentMeta.code} · {currentMeta.version} · {currentMeta.modality}
                 </span>
                 <span className="text-[10px] font-mono tracking-[0.18em] text-white/45 uppercase">
                   {currentMeta.duration}
@@ -383,7 +409,6 @@ export function GamesHubView({
               </p>
             </div>
 
-            {/* Optional Live Record Banner upon completing a simulation */}
             <AnimatePresence>
               {lastCompletionBanner && lastCompletionBanner.gameId === activeGame && (
                 <motion.div
@@ -433,6 +458,7 @@ export function GamesHubView({
                     <GameCardIcon id={item.id} />
                     <span>{item.code}</span>
                     <span className="hidden sm:inline">· {item.title}</span>
+                    <span className="text-[9px] opacity-65">{item.version}</span>
                     {typeof best === 'number' && (
                       <span
                         className={`text-[10px] px-1.5 py-0.5 ${
@@ -449,13 +475,12 @@ export function GamesHubView({
               })}
             </div>
 
-            {/* Dedicated Full-Width Simulation Viewport */}
             <Suspense
               fallback={
                 <div className="min-h-[540px] border border-white/15 bg-neutral-950 flex flex-col items-center justify-center gap-4">
                   <div className="w-8 h-8 border border-white/25 border-t-white rounded-full animate-spin" />
                   <p className="text-[11px] font-mono uppercase tracking-[0.26em] text-white/60">
-                    Calibrating {currentMeta.title}…
+                    Calibrating {currentMeta.title} ({currentMeta.version})…
                   </p>
                 </div>
               }
@@ -502,25 +527,24 @@ export function GamesHubView({
               <div className="lg:col-span-8">
                 <div className="inline-flex items-center gap-2.5 text-[11px] font-mono uppercase tracking-[0.28em] text-white/55 mb-4">
                   <Sparkles className="w-3.5 h-3.5" />
-                  <span>INTERACTIVE BENCH · TIME PASS GAMES</span>
+                  <span>EDITION II (v2.0) · INTERACTIVE FORENSIC SUITE</span>
                 </div>
                 <h1 className="font-serif italic text-4xl sm:text-6xl md:text-7xl tracking-tight leading-[0.96] text-white">
                   Forensic Bench
                   <br />
-                  Simulations.
+                  Simulations v2.0.
                 </h1>
               </div>
 
               <div className="lg:col-span-4 space-y-4">
                 <p className="text-sm sm:text-base text-white/65 font-light leading-relaxed">
-                  Three tactile laboratory workstations modeled after Dr. Pooja Rana&apos;s
-                  doctoral and toxicological methods — pure optical focusing, mechanical
-                  balancing, mass-spectrometry capture, and 3D WebGL gravimetric physics.
+                  Three upgraded v2.0 instrumentation simulations modeled directly on Dr. Pooja
+                  Rana&apos;s published forensic research — Saryu River diatom optics, ICP-MS
+                  energy drink metal analysis, and Kottayam–Kollam 3D soil density gradients.
                 </p>
-                <div className="flex flex-wrap items-center gap-3 text-[11px] font-mono uppercase tracking-[0.2em] text-white/50">
-                  <span>Zero Multiple Choice</span>
-                  <span>·</span>
-                  <span>2D Canvas + GSAP + Three.js</span>
+                <div className="flex flex-wrap items-center gap-3 text-[11px] font-mono uppercase tracking-[0.18em] text-white/75 border border-white/15 bg-white/[0.02] px-3 py-2">
+                  <span>Current Clearance:</span>
+                  <strong className="text-white">{rankTitle}</strong>
                 </div>
               </div>
             </div>
@@ -547,7 +571,9 @@ export function GamesHubView({
                           <span className="w-9 h-9 border border-white/20 flex items-center justify-center text-white group-hover:bg-white group-hover:text-black transition-colors">
                             <GameCardIcon id={game.id} />
                           </span>
-                          <span>{game.code}</span>
+                          <span>
+                            {game.code} · {game.version}
+                          </span>
                         </div>
                         <span className="px-2.5 py-1 border border-white/15 text-[10px] font-mono uppercase tracking-[0.18em] text-white/60">
                           {game.modality}
@@ -564,19 +590,17 @@ export function GamesHubView({
                         {game.description}
                       </p>
 
-                      {/* Mini step highlights */}
+                      {/* What's New in v2.0 Features */}
                       <div className="space-y-2 border-t border-white/10 pt-5 mb-8">
-                        <span className="block text-[10px] font-mono uppercase tracking-[0.22em] text-white/40 mb-2">
-                          Instrument Controls
+                        <span className="block text-[10px] font-mono uppercase tracking-[0.22em] text-white/45 mb-2">
+                          New in {game.version}
                         </span>
-                        {game.instructions.slice(0, 2).map((line, i) => (
+                        {game.v2Upgrades.map((line, i) => (
                           <p
                             key={i}
-                            className="text-xs text-white/55 leading-relaxed flex items-start gap-2"
+                            className="text-xs text-white/65 leading-relaxed flex items-start gap-2"
                           >
-                            <span className="font-mono text-white/35 mt-0.5">
-                              0{i + 1}
-                            </span>
+                            <span className="font-mono text-white/40 mt-0.5">+</span>
                             <span>{line}</span>
                           </p>
                         ))}
@@ -604,7 +628,9 @@ export function GamesHubView({
                         onClick={() => onSelectGame(game.id)}
                         className="w-full min-h-[48px] bg-white text-black hover:bg-white/90 px-5 py-3 flex items-center justify-between text-xs font-mono uppercase tracking-[0.2em] font-medium transition-colors cursor-pointer"
                       >
-                        <span>{record ? 'Replay Full Screen' : 'Enter Full Screen'}</span>
+                        <span>
+                          {record ? `Replay ${game.version} Screen` : `Launch ${game.version}`}
+                        </span>
                         <ArrowUpRight className="w-4 h-4" />
                       </button>
                     </div>
@@ -613,10 +639,9 @@ export function GamesHubView({
               })}
             </div>
 
-            {/* Bench Telemetry Footer Strip */}
             <div className="border-t border-white/10 pt-8 flex flex-wrap items-center justify-between gap-4">
               <div className="text-xs font-mono uppercase tracking-[0.18em] text-white/45">
-                All simulations run locally in your browser with client-side scoring.
+                All v2.0 hardware simulations run locally in browser — zero quizzes or MCQ.
               </div>
               {completedCount > 0 && (
                 <button

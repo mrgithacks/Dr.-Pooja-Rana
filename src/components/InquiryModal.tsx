@@ -8,6 +8,8 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog'
 
+import { CONTACT_INFO } from '@/data/portfolioData'
+
 interface InquiryModalProps {
   open: boolean
   onOpenChange: (open: boolean) => void
@@ -16,10 +18,10 @@ interface InquiryModalProps {
 
 const SUBJECT_OPTIONS = [
   'General Academic / Forensic Inquiry',
-  'Guest Lecture (Academic Keynote)',
-  'Toxicology Advisory (Scientific Review)',
+  'Guest Lecture & FDPs (University & Academy)',
+  'Instrumentation & Review (Analytical & Lab)',
   'Research Collaboration (Doctoral & Grant)',
-  'Departmental & Research Collaboration',
+  'Police / Law-Enforcement Training Module',
 ]
 
 export function InquiryModal({
@@ -34,6 +36,7 @@ export function InquiryModal({
   const [message, setMessage] = useState('')
   const [submitted, setSubmitted] = useState(false)
   const [submittedName, setSubmittedName] = useState('')
+  const [mailtoHref, setMailtoHref] = useState(`mailto:${CONTACT_INFO.email}`)
 
   useEffect(() => {
     if (open) {
@@ -44,7 +47,22 @@ export function InquiryModal({
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
-    setSubmittedName(name.trim() || 'Colleague')
+    const cleanName = name.trim() || 'Colleague'
+    const body = [
+      `Name: ${cleanName}`,
+      institution.trim() ? `Institution: ${institution.trim()}` : '',
+      email.trim() ? `Reply-To: ${email.trim()}` : '',
+      '',
+      message.trim(),
+    ]
+      .filter(Boolean)
+      .join('\n')
+    setMailtoHref(
+      `mailto:${CONTACT_INFO.email}?subject=${encodeURIComponent(
+        `[Academic Portfolio] ${subject}`,
+      )}&body=${encodeURIComponent(body)}`,
+    )
+    setSubmittedName(cleanName)
     setSubmitted(true)
     setName('')
     setInstitution('')
@@ -57,14 +75,14 @@ export function InquiryModal({
       <DialogContent className="max-w-xl border-white/20 bg-black p-6 sm:p-8 md:p-10">
         <DialogHeader>
           <p className="font-sans font-light text-[0.7rem] tracking-[0.28em] uppercase text-white/45 mb-1">
-            OFFICE OF DR. POOJA RANA
+            OFFICE OF DR. POOJA RANA · {CONTACT_INFO.email}
           </p>
           <DialogTitle className="font-serif italic text-3xl text-white">
             Correspondence
           </DialogTitle>
           <DialogDescription className="font-sans font-light text-sm text-white/60">
-            Submit details regarding academic keynotes, toxicology reviews, or research
-            collaborations.
+            Prepare an academic inquiry, training briefing, or analytical research proposal for{' '}
+            {CONTACT_INFO.email} ({CONTACT_INFO.phone}).
           </DialogDescription>
         </DialogHeader>
 
@@ -74,20 +92,28 @@ export function InquiryModal({
               <Check size={18} />
             </div>
             <h3 className="font-serif italic text-2xl text-white">
-              Correspondence Recorded
+              Correspondence Draft Prepared
             </h3>
             <p className="font-sans font-light text-sm text-white/65 leading-relaxed">
-              Thank you, {submittedName}. Your inquiry regarding{' '}
-              <span className="text-white">{subject}</span> has been prepared for Dr.
-              Pooja Rana&apos;s academic desk.
+              Thank you, {submittedName}. Your note regarding{' '}
+              <span className="text-white">{subject}</span> is formatted for direct email dispatch
+              to Dr. Pooja Rana ({CONTACT_INFO.email}).
             </p>
-            <button
-              type="button"
-              onClick={() => onOpenChange(false)}
-              className="bg-white text-black px-8 py-3 font-sans text-xs tracking-[0.18em] uppercase hover:bg-white/90 transition-colors"
-            >
-              Return to Portfolio
-            </button>
+            <div className="flex flex-wrap gap-3">
+              <a
+                href={mailtoHref}
+                className="bg-white text-black px-7 py-3 font-sans text-xs tracking-[0.18em] uppercase hover:bg-white/90 transition-colors"
+              >
+                Open Email Client →
+              </a>
+              <button
+                type="button"
+                onClick={() => onOpenChange(false)}
+                className="border border-white/25 text-white px-7 py-3 font-sans text-xs tracking-[0.18em] uppercase hover:border-white transition-colors"
+              >
+                Return to Portfolio
+              </button>
+            </div>
           </div>
         ) : (
           <form onSubmit={handleSubmit} className="space-y-5 mt-6 border-t border-white/10 pt-6">

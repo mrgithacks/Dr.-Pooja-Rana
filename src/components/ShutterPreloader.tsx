@@ -37,7 +37,7 @@ export function ShutterPreloader({ onComplete }: ShutterPreloaderProps) {
               transition={{ duration: 0.65, delay: 0.15, ease: 'easeOut' }}
               className="font-sans font-light text-[0.68rem] sm:text-xs tracking-[0.32em] uppercase text-white/90"
             >
-              DR. POOJA RANA · PH.D. TOXICOLOGY
+              DR. POOJA RANA · PH.D., UGC-NET, JRF/SRF
             </motion.p>
 
             <div className="w-full h-[1px] bg-white/15 overflow-hidden">
@@ -55,7 +55,7 @@ export function ShutterPreloader({ onComplete }: ShutterPreloaderProps) {
               transition={{ duration: 0.65, delay: 0.55, ease: 'easeOut' }}
               className="font-serif italic text-xs sm:text-sm text-white/45"
             >
-              Professor of Forensic Science · Analytical Toxicology Archive
+              Assistant Professor of Forensic Science · Toxicology &amp; Food Forensics
             </motion.span>
           </div>
         </motion.div>

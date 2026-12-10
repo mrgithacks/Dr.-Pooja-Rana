@@ -28,7 +28,7 @@ function buildStrapTexture(): string {
   ctx.font = '600 32px Inter, system-ui, sans-serif'
   ctx.textAlign = 'center'
   ctx.textBaseline = 'middle'
-  ctx.fillText('DR. POOJA RANA   ·   PH.D. TOXICOLOGY', canvas.width / 2, canvas.height / 2)
+  ctx.fillText('DR. POOJA RANA   ·   PH.D., UGC-NET, JRF/SRF', canvas.width / 2, canvas.height / 2)
 
   return canvas.toDataURL('image/png')
 }
@@ -58,11 +58,11 @@ function buildBackTexture(): string {
   ctx.stroke()
 
   const specs = [
-    ['01', 'FORENSIC TOXICOLOGY', 'Heavy-Metal & Xenobiotic Profiling'],
-    ['02', 'HR-ICP-MS & LC-qTOF', 'Trace Elemental & Stimulant Screening'],
-    ['03', 'PEDOLOGICAL FORENSICS', 'Comparative Crime-Scene Soil Analysis'],
-    ['04', 'AQUATIC MICROSCOPY', 'Saryu River Diatom Genus Taxonomy'],
-    ['05', 'DOCTORAL MENTORSHIP', 'Ph.D. Supervision · Method Validation'],
+    ['01', 'FORENSIC CHEMISTRY & TOXICOLOGY', 'SHUATS Ph.D. · GFSU Lead Neurotoxicity'],
+    ['02', 'FOOD FORENSICS & CHEMOMETRICS', 'Energy Drinks Nutrient & Metal Profiles'],
+    ['03', 'ANALYTICAL INSTRUMENTATION', 'ICP-MS, LC-MS, HPLC, HS-GC-MS, FTIR'],
+    ['04', 'DIATOM & SOIL TRACE EVIDENCE', 'Saryu River Ghats · Kerala Pedology'],
+    ['05', 'SUPERVISION & OUTPUT', '4 Ph.D. Scholars · 13 Articles · 1 Patent'],
   ]
 
   let y = 192
@@ -89,9 +89,9 @@ function buildBackTexture(): string {
   })
 
   ctx.fillStyle = 'rgba(255,255,255,0.72)'
-  ctx.font = 'italic 19px Georgia, serif'
-  ctx.fillText('“Every trace molecule preserves a', 54, 694)
-  ctx.fillText('silent chronology.”', 54, 722)
+  ctx.font = 'italic 18px Georgia, serif'
+  ctx.fillText('“Applying chemometrics & analytical', 54, 694)
+  ctx.fillText('instruments to forensic evidence.”', 54, 722)
 
   ctx.strokeStyle = 'rgba(255,255,255,0.2)'
   ctx.beginPath()
@@ -129,7 +129,7 @@ function buildFrontTexture(portrait?: HTMLImageElement): string {
 
   ctx.textAlign = 'right'
   ctx.fillStyle = 'rgba(255,255,255,0.82)'
-  ctx.fillText('FST · 01', 586, 108)
+  ctx.fillText('LPU · FST', 586, 108)
   ctx.textAlign = 'left'
 
   ctx.strokeStyle = 'rgba(255,255,255,0.16)'
@@ -176,11 +176,11 @@ function buildFrontTexture(portrait?: HTMLImageElement): string {
 
   ctx.fillStyle = 'rgba(255,255,255,0.75)'
   ctx.font = '500 15px Inter, system-ui, sans-serif'
-  ctx.fillText('PROFESSOR OF FORENSIC SCIENCE', 54, 718)
+  ctx.fillText('ASSISTANT PROFESSOR OF FORENSIC SCIENCE', 54, 718)
 
   ctx.fillStyle = 'rgba(255,255,255,0.52)'
   ctx.font = '400 14px Inter, system-ui, sans-serif'
-  ctx.fillText('DOCTORATE & PH.D. IN TOXICOLOGY', 54, 744)
+  ctx.fillText('PH.D., UGC-NET, JRF/SRF (FORENSIC SCIENCE)', 54, 744)
 
   ctx.strokeStyle = 'rgba(255,255,255,0.18)'
   ctx.beginPath()
@@ -194,7 +194,7 @@ function buildFrontTexture(portrait?: HTMLImageElement): string {
 
   ctx.textAlign = 'right'
   ctx.fillStyle = 'rgba(255,255,255,0.68)'
-  ctx.fillText('TOXICOLOGY LAB', 586, 824)
+  ctx.fillText('PHAGWARA · BIKANER', 586, 824)
   ctx.textAlign = 'left'
 
   return canvas.toDataURL('image/png')

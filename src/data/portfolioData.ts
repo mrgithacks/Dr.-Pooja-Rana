@@ -3,13 +3,13 @@ export type ResearchCategory =
   | 'Toxicology'
   | 'Trace Evidence'
   | 'Analytical Chemistry'
-  | 'Academic Practice'
+  | 'Food Forensics'
 
 export type PublicationCategory =
   | 'All'
-  | 'Toxicology'
+  | 'Food Forensics'
   | 'Trace Evidence'
-  | 'Analytical Chemistry'
+  | 'Toxicology'
 
 export type ResearchPlate = {
   id: string
@@ -66,79 +66,91 @@ export type EngagementTrack = {
   ctaLabel: string
 }
 
-export type EndorsementItem = {
+export type DistinctionCard = {
   id: string
-  quote: string
-  attribution: string
+  eyebrow: string
+  headline: string
+  detail: string
+  affiliation: string
 }
 
 export const HERO_IMAGE = '/images/hero-portrait.jpg'
 export const ABOUT_IMAGE = '/images/about-portrait.jpg'
 
+export const CONTACT_INFO = {
+  email: 'poojarana.phd@gmail.com',
+  phone: '+91-7042435172',
+  phoneHref: 'tel:+917042435172',
+  baseLocation: 'Phagwara, Punjab · Bikaner, Rajasthan, India',
+  researchGateUrl: 'https://www.researchgate.net/profile/Pooja-Rana-24',
+  linkedinUrl: 'https://www.linkedin.com/in/dr-pooja-rana-forensicscience',
+  scholarUrl: 'https://scholar.google.com/scholar?q=Pooja+Rana+Forensic+Science+Energy+Drinks',
+}
+
 export const RESEARCH_PLATES: ResearchPlate[] = [
   {
     id: 'plate-01',
     plateNumber: 'PLATE 01',
-    title: 'Reagent Distillation & Extraction Vessels',
-    category: 'Toxicology',
+    title: 'Wet-Chemical Extraction & Matrix Digestion',
+    category: 'Food Forensics',
     year: '2024',
-    instrument: 'Borosilicate Extraction Apparatus · Wet Chemistry',
+    instrument: 'Microwave Digestion System · Borosilicate Extraction',
     image: '/images/plate-01.jpg',
     alt: 'High-contrast monochrome laboratory glassware and distillation apparatus arranged in vertical frame',
     summary:
-      'Precision specimen preparation and matrix digestion protocols for volatile organic compounds, stimulant metabolites, and trace toxicant extraction.',
+      'Acid-digestion sample preparation protocols isolating macro, micro, and toxic trace elements from commercial beverage and forensic matrices prior to spectroscopic intake.',
     methodology:
-      'Liquid-liquid extraction and controlled acid digestion calibrated against certified toxicological reference matrices prior to spectroscopic intake.',
+      'Closed-vessel microwave digestion paired with reagent-blank standardization calibrated against certified reference standards.',
     findings:
-      'Eliminating trace cross-contamination at sub-parts-per-billion thresholds preserves evidentiary reproducibility across forensic re-examinations.',
+      'Complete matrix mineralization eliminates organic interferents prior to multi-element quantification via ICP-MS.',
   },
   {
     id: 'plate-02',
     plateNumber: 'PLATE 02',
-    title: 'Gas Chromatography & Autosampler Suite',
-    category: 'Toxicology',
+    title: 'Headspace GC-MS & Chromatographic Separation',
+    category: 'Analytical Chemistry',
     year: '2024',
-    instrument: 'Capillary Gas Chromatograph · Automated Injection',
+    instrument: 'Headspace GC-MS · LC-MS · HPLC',
     image: '/images/plate-02.jpg',
-    alt: 'Capillary gas chromatograph with automated liquid autosampler on analytical toxicology workbench',
+    alt: 'Gas chromatograph with automated liquid autosampler on analytical toxicology workbench',
     summary:
-      'Automated volatile toxicant, solvent, and drug-metabolite separation using capillary column gas chromatography with precision autosampling.',
+      'Volatile compound, preservative, stimulant, and toxicant profiling across clinical, toxicological, and food-forensic exhibits using Headspace GC-MS and liquid chromatography.',
     methodology:
-      'Split/splitless micro-volume injection across fused-silica capillary columns calibrated against certified forensic retention standards.',
+      'Automated headspace equilibration and chromatographic partitioning cross-referenced with forensic spectral retention libraries.',
     findings:
-      'High-repeatability automated injection eliminates manual timing variance across multi-batch toxicological screening.',
+      'Reproducible volatile and additive fingerprinting strengthens evidentiary adulteration and poisoning investigations.',
   },
   {
     id: 'plate-03',
     plateNumber: 'PLATE 03',
-    title: 'Volumetric Calibration & Chemical Baselines',
+    title: 'Volumetric Calibration & Chemometric Baselines',
     category: 'Analytical Chemistry',
     year: '2023',
-    instrument: 'Class-A Volumetric Flasks · Gravimetric Standards',
+    instrument: 'Class-A Volumetry · Digital pH Meter · Chemometrics',
     image: '/images/plate-03.jpg',
     alt: 'Assortment of volumetric flasks and analytical laboratory glassware in monochrome contrast',
     summary:
-      'Foundational wet-chemical standardization establishing reproducible molar baselines for toxicological assays and food-forensic adulteration screening.',
+      'Foundational wet-chemical standardization and multivariate chemometric experimental design supporting Ph.D. research on commercial energy drink formulations.',
     methodology:
-      'Gravimetric calibration paired with reagent-grade matrix blanks across replicate titration and extraction sequences.',
+      'Gravimetric and volumetric replicate standardization paired with multivariate elemental clustering and ANOVA profiling.',
     findings:
-      'Rigorous volumetric discipline anchors every downstream spectroscopic reading, ensuring laboratory findings withstand judicial scrutiny.',
+      'Tight baseline control separates formulation-specific elemental signatures across competing Indian beverage brands.',
   },
   {
     id: 'plate-04',
     plateNumber: 'PLATE 04',
-    title: 'HR-ICP-MS Trace Heavy-Metal Profiling',
-    category: 'Toxicology',
-    year: '2023',
-    instrument: 'High-Resolution Inductively Coupled Plasma Mass Spectrometry',
+    title: 'ICP-MS Trace Heavy-Metal Profiling',
+    category: 'Food Forensics',
+    year: '2022',
+    instrument: 'Inductively Coupled Plasma Mass Spectrometry (ICP-MS)',
     image: '/images/plate-04.jpg',
-    alt: 'High-resolution inductively coupled plasma ionization mass spectrometer in analytical laboratory',
+    alt: 'Inductively coupled plasma ionization mass spectrometer in analytical laboratory',
     summary:
-      'Multi-elemental heavy-metal screening in widely consumed commercial energy beverages and dietary matrices for forensic and public-health surveillance.',
+      'Quantitative ICP-MS surveillance of heavy metals and major macronutrients across popular energy drinks marketed in India for forensic and toxicological prospects.',
     methodology:
-      'Microwave-assisted acid digestion followed by high-resolution ICP-MS determination of arsenic, lead, cadmium, and trace transition elements.',
+      'Multi-element ICP-MS determination quantified macro minerals alongside trace toxic metal concentrations across commercial energy beverage samples.',
     findings:
-      'Quantified trace elemental variances across commercial formulations, establishing baseline toxicological exposure benchmarks for forensic inquiry.',
+      'Established quantitative elemental signatures for brand differentiation and dietary heavy-metal exposure risk evaluation.',
   },
   {
     id: 'plate-05',
@@ -148,169 +160,169 @@ export const RESEARCH_PLATES: ResearchPlate[] = [
     year: '2024',
     instrument: 'Density-Gradient & Physicochemical Soil Characterization',
     image: '/images/plate-05.jpg',
-    alt: 'Dr. Pooja Rana weighing and cataloging numbered forensic soil specimens on an analytical laboratory balance',
+    alt: 'Forensic examiner weighing and cataloging numbered soil evidence packets on an analytical balance',
     summary:
-      'Forensic soil comparison from distinct crime-prone zones of Kottayam and Kollam districts, Kerala, linking pedological signatures to site provenance.',
+      'Comparative forensic characterization of soil samples collected across distinct crime-prone zones of Kottayam and Kollam districts, Kerala (Kurian, Rana & Kesharwani, 2024).',
     methodology:
-      'Comparative assessment of soil pH, electrical conductivity, density-gradient stratification, organic matter fractions, and elemental composition.',
+      'Multivariate comparison of soil pH, color, density-gradient profiles, moisture, and organic fractions for regional provenance attribution.',
     findings:
-      'Inter-district mineralogical and chemical profiles demonstrate reliable discriminatory power for physical transfer evidence.',
+      'Distinctive inter-district physicochemical profiles provide reliable associative value for soil trace transfer cases.',
   },
   {
     id: 'plate-06',
     plateNumber: 'PLATE 06',
-    title: 'Diatom Frustule Atlas — Aquatic Forensics',
+    title: 'Diatom Frustule Atlas — Saryu River, Ayodhya',
     category: 'Trace Evidence',
     year: '2023',
-    instrument: 'Scanning Electron & Optical Diatom Microscopy',
+    instrument: 'Comparison & Compound Diatom Microscopy',
     image: '/images/plate-06.jpg',
     alt: 'Micrograph of siliceous diatom frustules examined for forensic aquatic identification',
     summary:
-      'Taxonomic mapping of freshwater diatom genera sampled across multiple ghats of the Saryu River at Ayodhya for forensic drowning diagnostics.',
+      'Systematic identification of freshwater diatom genera sampled across different ghats of the Saryu River at Ayodhya, Uttar Pradesh for forensic drowning diagnostics (Shukla, Rana et al., 2023).',
     methodology:
-      'Acid-digestion isolation of siliceous frustules and high-magnification morphological classification across seasonal riparian sampling sites.',
+      'Acid digestion recovery and light-microscopic taxonomic cataloging across spatially distributed riparian collection ghats.',
     findings:
-      'Site-specific genus signatures provide crucial corroborative evidence for ante-mortem immersion and geographic site linkage.',
+      'Localized diatom genus variations act as corroborative biological indicators for putative drowning site correlation.',
   },
   {
     id: 'plate-07',
     plateNumber: 'PLATE 07',
-    title: 'Optical Calibration & Micrometric Precision',
+    title: 'High-Magnification Optical & Comparison Optics',
     category: 'Trace Evidence',
-    year: '2023',
-    instrument: 'High-Magnification Compound Objective Optics',
+    year: '2024',
+    instrument: 'Comparison Microscope · Stereo Microscope · UV Cabinet',
     image: '/images/plate-07.jpg',
     alt: 'Close-up of precision optical microscope turret and objective lens assembly',
     summary:
-      'Micro-morphological verification of botanical particulates, crystalline toxins, and biological trace debris under precision optical illumination.',
+      'Optical trace examination integrating Video Spectral Comparator (VSC), comparison microscopy, and stereo optics across biological and questioned-document exhibits.',
     methodology:
-      'Stepwise optical alignment, refractive index matching, and micrometric calibration prior to photographic plate documentation.',
+      'Non-destructive reflected, transmitted, and ultraviolet optical inspection prior to destructive micro-sampling.',
     findings:
-      'Non-destructive optical examination preserves scarce evidentiary micro-samples ahead of confirmatory instrumental analysis.',
+      'Optical triage preserves questioned document ink traits, micro-particulates, and serological substrates for downstream confirmation.',
   },
   {
     id: 'plate-08',
     plateNumber: 'PLATE 08',
-    title: 'LC-qTOF Stimulant & Metabolite Screening',
+    title: 'LC-MS & HPLC Xenobiotic & Stimulant Assay',
     category: 'Analytical Chemistry',
     year: '2024',
-    instrument: 'Liquid Chromatography–Quadrupole Time-of-Flight MS',
+    instrument: 'LC-MS · HPLC · UV-Visible Spectrophotometer',
     image: '/images/plate-08.jpg',
-    alt: 'Liquid chromatograph coupled with quadrupole time-of-flight mass spectrometer in laboratory',
+    alt: 'Liquid chromatograph coupled with mass spectrometer in analytical laboratory',
     summary:
-      'High-accuracy molecular mass profiling of bioactive stimulants, caffeine adducts, and xenobiotic metabolites across complex consumable matrices.',
+      'Chromatographic and spectroscopic quantification of bioactive stimulants, plant poisons, and pharmaceutical xenobiotics trained across RFSL Ahmedabad and FSL Prayagraj.',
     methodology:
-      'Gradient liquid chromatographic separation coupled with accurate-mass qTOF screening against curated forensic spectral libraries.',
+      'Reverse-phase HPLC and LC-MS chromatographic elution paired with UV-Visible absorption spectra for rapid screening.',
     findings:
-      'Simultaneous targeted and non-targeted screening illuminates overlooked chemical additives in modern dietary consumables.',
+      'Combined chromatographic and UV-Vis workflows accelerate triage of plant toxins and commercial stimulant formulations.',
   },
   {
     id: 'plate-09',
     plateNumber: 'PLATE 09',
-    title: 'Polarized Drug Crystal Morphology',
-    category: 'Analytical Chemistry',
-    year: '2024',
-    instrument: 'Polarized Light Microscopy · Crystalline Habit',
+    title: 'Plant Poison UV-Vis & Crystalline Screening',
+    category: 'Toxicology',
+    year: '2017',
+    instrument: 'UV-Visible Spectrophotometry · Thin-Layer Chromatography',
     image: '/images/plate-09.jpg',
-    alt: 'Polarized light micrograph of crystalline pharmaceutical compound radiating against dark background',
+    alt: 'Polarized light micrograph of crystalline compound radiating against dark background',
     summary:
-      'Micro-crystalline birefringence and dendritic crystal architecture used for rapid morphological screening of pharmaceutical and toxicant residues.',
+      'Rapid screening strategies for botanical poisons and toxic alkaloids using UV-Visible spectroscopy, chromatographic separation, and micro-crystal examination.',
     methodology:
-      'Cross-polarized optical microscopy examining crystal habit, extinction angles, and radial growth patterns from solvent micro-evaporation.',
+      'Solvent extraction paired with UV absorbance maxima screening and thin-layer Rf profiling against botanical reference standards.',
     findings:
-      'Distinct birefringent crystal lattices provide rapid confirmatory screening prior to chromatographic quantification.',
+      'Enables rapid frontline toxicological confirmation for field laboratories handling suspected plant poisoning exhibits.',
   },
   {
     id: 'plate-10',
     plateNumber: 'PLATE 10',
-    title: 'Stereo Microscopy & Physical Evidence',
-    category: 'Academic Practice',
+    title: 'Stereo Microscopy & Postgraduate Supervision',
+    category: 'Trace Evidence',
     year: '2025',
-    instrument: 'Four-Objective Stereo Forensic Microscope',
+    instrument: 'Stereo Microscope · High-Speed Refrigerated Centrifuge',
     image: '/images/plate-10.jpg',
     alt: 'Stereo optical microscope with four objectives in crisp studio contrast',
     summary:
-      'Preliminary morphological triage of trace particulates, botanical fragments, and mineral grains guiding postgraduate laboratory training.',
+      'Optical evidence examination supporting supervision across 4 Ph.D. scholars and 11 postgraduate dissertations spanning questioned documents, face recognition, diatoms, and heavy metals.',
     methodology:
-      'Low-power reflected and transmitted optical inspection documenting surface striations, particle morphology, and inclusion patterns.',
+      'Structured Outcome-Based Education (OBE) laboratory mentorship training scholars on chain-of-custody triage and microscopy.',
     findings:
-      'Systematic visual triage anchors downstream elemental and molecular workflows with zero sample loss.',
+      'Integrates classical physical comparison with quantitative statistical interpretation across postgraduate research cohorts.',
   },
   {
     id: 'plate-11',
     plateNumber: 'PLATE 11',
-    title: 'Oxidative Stress & Phytochemical Mitigation',
+    title: 'C. elegans Lead Neurotoxicity Bioassay (GFSU M.Sc.)',
     category: 'Toxicology',
-    year: '2008',
-    instrument: 'Hepatic Biomarker Assay · N-Nitrosodiethylamine Model',
+    year: '2019',
+    instrument: 'Behavioural Locomotion Assay · Toxicology Model',
     image: '/images/plate-11.jpg',
-    alt: 'High-contrast monochrome study of ethereal translucent reagent wisps on black ground',
+    alt: 'High-contrast monochrome laboratory mist study symbolizing toxicological neuro-behavioural models',
     summary:
-      'Doctoral-era mechanistic investigation into N-nitrosodiethylamine-induced oxidative injury and protective antioxidant modulation via thyme extract.',
+      'M.Sc. Forensic Science dissertation at Gujarat Forensic Sciences University (CPI 8.86/10) investigating the impact of acute lead exposure on the locomotion behaviour of Caenorhabditis elegans.',
     methodology:
-      'Quantitative evaluation of lipid peroxidation, glutathione redox balance, and enzymatic antioxidant defenses under controlled xenobiotic challenge.',
+      'Graded acute heavy-metal exposure trials quantifying thrashing frequency, body bends, and chemotactic motility deficits.',
     findings:
-      'Demonstrated significant attenuation of chemically induced oxidative damage, anchoring subsequent specialization in cellular toxicology.',
+      'Demonstrated measurable dose-dependent neuromuscular impairment in C. elegans, establishing an accessible invertebrate bio-indicator for lead toxicity.',
   },
   {
     id: 'plate-12',
     plateNumber: 'PLATE 12',
-    title: 'Crystalline Microstructure & Phase Contrast',
-    category: 'Analytical Chemistry',
+    title: 'Energy Drink Chemometrics — Doctoral Thesis',
+    category: 'Food Forensics',
     year: '2025',
-    instrument: 'Monochrome Optical Micrograph · Matrix Morphology',
+    instrument: 'FTIR · UV-Vis · ICP-MS · Multivariate Chemometrics',
     image: '/images/plate-12.jpg',
     alt: 'High-contrast monochrome micrograph showing crystalline chemical structures',
     summary:
-      'Where chemistry, microscopy, and jurisprudence intersect: transforming invisible crystalline and molecular traces into verifiable visual evidence.',
+      'Ph.D. thesis research at SHUATS, Prayagraj (2020–2025; CGPA 8.33/10) applying a chemometric approach to analyse macro and micro nutrients in energy drinks for forensic perspective.',
     methodology:
-      'Multi-modal analytical triangulation combining optical crystal morphology with elemental and spectroscopic confirmation.',
+      'Integrated elemental ICP-MS and spectroscopic measurements with multivariate chemometric modeling to classify commercial beverage compositions.',
     findings:
-      'True forensic certainty emerges when independent morphological and analytical lines converge without presumption.',
+      'Demonstrated how nutrient and trace-metal covariance yields forensic provenance and regulatory authentication markers.',
   },
 ]
 
 export const DISCIPLINES: DisciplineItem[] = [
   {
-    id: 'toxicology',
+    id: 'forensic-chemistry-food',
     code: '01',
     icon: 'FlaskConical',
-    title: 'Forensic Toxicology',
-    coursework: 'Coursework: Forensic Toxicology · Xenobiotic Metabolism',
+    title: 'Forensic Chemistry & Food Forensics',
+    coursework: 'ICP-MS · Headspace GC-MS · FTIR · UV-Vis · Microwave Digestion',
     description:
-      'Post-mortem and clinical toxicological profiling, xenobiotic oxidative stress, heavy-metal quantification by ICP-MS, and stimulant composition analysis.',
+      'Doctoral specialization applying chemometric analysis to macro-nutrients, micronutrients, heavy metals, and stimulant formulations in commercial energy drinks and food matrices.',
     focusTags: [
-      { label: 'ICP-MS Profiling', targetSection: '#research', researchCategory: 'Toxicology' },
-      { label: 'Xenobiotic Stress', targetSection: '#publications', publicationCategory: 'Toxicology' },
-      { label: 'Bio-Matrices', targetSection: '#research', researchCategory: 'Toxicology' },
+      { label: 'Energy Drink Chemometrics', targetSection: '#publications', publicationCategory: 'Food Forensics' },
+      { label: 'ICP-MS Profiling', targetSection: '#research', researchCategory: 'Food Forensics' },
+      { label: 'Headspace GC-MS & FTIR', targetSection: '#research', researchCategory: 'Analytical Chemistry' },
     ],
   },
   {
-    id: 'trace-evidence',
+    id: 'toxicology-trace',
     code: '02',
     icon: 'Microscope',
-    title: 'Analytical & Trace Forensics',
-    coursework: 'Coursework: Trace Evidence · Forensic Chemistry & Microscopy',
+    title: 'Toxicology & Trace Evidence',
+    coursework: 'Lead Neurotoxicity · Saryu Diatoms · Kerala Soil Profiling',
     description:
-      'Forensic soil characterization, freshwater diatom taxonomy, environmental heavy-metal monitoring, and optical trace examination.',
+      'Forensic toxicological screening (RFSL Ahmedabad & FSL Prayagraj trained), invertebrate lead-exposure models, regional soil characterization, and freshwater diatom taxonomy.',
     focusTags: [
-      { label: 'Soil Forensics', targetSection: '#research', researchCategory: 'Trace Evidence' },
+      { label: 'Soil Provenance', targetSection: '#publications', publicationCategory: 'Trace Evidence' },
       { label: 'Diatom Taxonomy', targetSection: '#publications', publicationCategory: 'Trace Evidence' },
-      { label: 'Elemental Analysis', targetSection: '#publications', publicationCategory: 'Analytical Chemistry' },
+      { label: 'C. elegans Lead Assay', targetSection: '#research', researchCategory: 'Toxicology' },
     ],
   },
   {
-    id: 'academic-leadership',
+    id: 'academic-police-mentorship',
     code: '03',
     icon: 'Scale',
-    title: 'Academic & Doctoral Mentorship',
-    coursework: 'Coursework: Research Methodology · Quality & Method Validation',
+    title: 'University Teaching, Police Training & Supervision',
+    coursework: 'OBE Curriculum · Ph.D. & M.Sc. Supervision · Law-Enforcement Briefings',
     description:
-      'Professorial instruction in forensic science, Ph.D. research guidance, method validation design, and peer-reviewed scholarly publication.',
+      'Assistant Professor at Lovely Professional University guiding 4 Ph.D. scholars and 11 postgraduate dissertations, alongside forensic training at U.P. Police Academy & Kerala Police Academy.',
     focusTags: [
-      { label: 'Ph.D. Supervision', targetSection: '#research', researchCategory: 'Academic Practice' },
-      { label: 'Analytical Validation', targetSection: '#research', researchCategory: 'Analytical Chemistry' },
-      { label: 'Peer Review', targetSection: '#publications', publicationCategory: 'All' },
+      { label: 'Analytical Chemistry', targetSection: '#research', researchCategory: 'Analytical Chemistry' },
+      { label: 'All Publications (13+)', targetSection: '#publications', publicationCategory: 'All' },
+      { label: 'Forensic Biology & Serology', targetSection: '#research', researchCategory: 'Trace Evidence' },
     ],
   },
 ]
@@ -318,46 +330,62 @@ export const DISCIPLINES: DisciplineItem[] = [
 export const ABOUT_PROFILE = {
   eyebrow: 'ABOUT THE PROFESSOR',
   name: 'Dr. Pooja Rana',
-  subtitle: 'Professor of Forensic Science · Doctorate & Ph.D. in Toxicology',
+  subtitle: 'Assistant Professor · Ph.D., UGC-NET, JRF/SRF (Forensic Science)',
   credentials: [
-    'Ph.D. in Toxicology & Biochemistry',
-    'Forensic Science Faculty · Lovely Professional University',
-    'Analytical Forensics & Food Safety Researcher',
+    'Ph.D. Forensic Science (SHUATS, 2025) · UGC-JRF & 5× UGC-NET',
+    'M.Sc. Forensic Science (GFSU Gujarat · 8.86 CPI) · B.Sc. (Hons.) Amity Noida',
+    'Guiding 4 Ph.D. Scholars · 6 PG Guided · 5 PG Ongoing · 1 Patent Filed',
   ],
   paragraphs: [
-    'Across more than fifteen years spanning biochemical toxicology, analytical chemistry, and university instruction, my research has centered on one discipline: letting molecular and environmental traces speak with precision. From investigating N-nitrosodiethylamine-induced oxidative stress in foundational toxicology models to quantifying trace heavy metals by ICP-MS, rigor precedes every conclusion.',
-    'As a Professor in the Department of Forensic Science at Lovely Professional University, I lead teaching and research across forensic toxicology, food forensics, comparative soil characterization, and aquatic diatom analysis. My laboratory bridges classical wet chemistry with modern mass-spectrometric and microscopic diagnostics.',
-    'Beyond instrumentation, academic scholarship is an act of mentorship. I supervise doctoral and postgraduate researchers in designing reproducible experiments, validating detection limits, and cultivating the scientific objectivity that real-world forensic inquiry demands.',
+    'I am an Assistant Professor and researcher in the Department of Forensic Science at Lovely Professional University (Phagwara), specializing in Forensic Chemistry, Toxicology, Food Forensics, and Analytical Instrumentation. Qualified in UGC-JRF (2021) and five consecutive UGC-NET cycles (2018–2021), I also qualified the Technical Evaluation Round under the Prime Minister Early Career Research Grant (ANRF).',
+    'My academic training spans Amity Institute of Forensic Science (B.Sc. Hons.), Gujarat Forensic Sciences University (M.Sc. exploring acute lead toxicity on C. elegans locomotion), and SHUATS, Prayagraj (Ph.D., 2020–2025), where my doctoral thesis pioneered chemometric analysis of macro and micro nutrients in energy drinks for forensic perspective.',
+    'Beyond university classrooms, I have served as a Resource Person at U.P. Police Academy (Moradabad) and Guest Lecturer at Kerala Police Academy (University of Calicut) and Ewing Christian College, while completing hands-on laboratory attachments across FSL Prayagraj, RFSL Ahmedabad, and RFSL Bikaner. I currently supervise 4 Ph.D. scholars and 5 ongoing Master’s dissertations across diatom forensics, saliva microbiome studies, heavy metals, face recognition, and questioned documents.',
   ],
   pullQuote:
-    '“Every trace molecule preserves a silent chronology; forensic toxicology is simply the discipline to read it with patience and absolute rigor.”',
+    '“Applying advanced analytical instrumentation and multivariate chemometrics lets trace chemical and biological evidence answer emerging challenges in modern forensic science.”',
   timeline: [
     {
-      period: '2024 – PRESENT',
-      title: 'Regional Soil & Analytical Trace Forensics',
+      period: 'JUNE 2025 – PRESENT',
+      title: 'Assistant Professor · Lovely Professional University, Phagwara',
       detail:
-        'Published comparative forensic soil characterization across Kerala districts alongside ongoing doctoral supervision in analytical toxicology.',
+        'Teaching undergraduate and postgraduate forensic science courses under Outcome-Based Education (OBE); supervising 4 Ph.D. scholars and 5 ongoing PG dissertations; ANRF Technical Round qualifier.',
     },
     {
-      period: '2022 – 2023',
-      title: 'Aquatic Diatom Atlas & Beverage Heavy-Metal Screening',
+      period: '2021 – 2024',
+      title: 'Police Academy Training & National Jury Appointments',
       detail:
-        'Directed Saryu River diatom flora mapping for drowning diagnostics and HR-ICP-MS screening of stimulant heavy-metal profiles.',
+        'Served as Resource Person at U.P. Police Academy, Moradabad (DNA, SAECK, acid attacks, crimes against women), Guest Lecturer at Kerala Police Academy & Ewing Christian College, and Jury Member for Inter-Battalion PAC Scientific Investigation Competitions.',
     },
     {
-      period: '2019',
-      title: 'Environmental Heavy-Metal Monitoring Studies',
+      period: '2020 – 2025',
+      title: 'Ph.D. in Forensic Science · SHUATS, Prayagraj (CGPA: 8.33/10)',
       detail:
-        'Established baseline soil heavy-metal accumulation benchmarks across urban/peri-urban regions in Gujarat.',
+        'Completed doctoral thesis applying chemometrics to macro/micro nutrients in energy drinks using ICP-MS, paired with publications on Saryu River diatoms and Kerala forensic soils plus FSL Prayagraj attachment (Dec 2024).',
     },
     {
-      period: 'FOUNDATIONAL DOCTORATE',
-      title: 'Ph.D. in Toxicology & Biochemical Oxidative Stress',
+      period: '2014 – 2020',
+      title: 'GFSU M.Sc. (CPI: 8.86/10) · Amity B.Sc. (Hons.) · Early LPU Faculty',
       detail:
-        'Characterized N-nitrosodiethylamine-induced hepatic oxidative injury and antioxidant enzyme modulation in peer-reviewed toxicology research.',
+        'Earned B.Sc. (Hons.) at Amity Noida, researched acute lead exposure in C. elegans at GFSU Gujarat with RFSL Bikaner & RFSL Ahmedabad internships, and began faculty service at LPU (2019–2020).',
     },
   ],
+  languages: [
+    'English (Fluent)',
+    'Hindi (Fluent)',
+    'Punjabi (Fluent)',
+    'Gujarati (Fluent)',
+    'Marwari (Fluent)',
+    'Spanish (Intermediate)',
+    'Russian (Basic)',
+  ],
 }
+
+export const PUBLICATION_METRICS = [
+  { count: '13', label: 'Peer-Reviewed Research Articles' },
+  { count: '06', label: 'Book Chapters' },
+  { count: '02', label: 'UGC Science Articles (Vigyaan)' },
+  { count: '01', label: 'Patent Filed' },
+]
 
 export const PUBLICATIONS: PublicationItem[] = [
   {
@@ -366,77 +394,101 @@ export const PUBLICATIONS: PublicationItem[] = [
     category: 'Trace Evidence',
     title:
       'Comparative Soil Analysis from Different Crime Prone Areas of Kottayam and Kollam Districts of Kerala for Forensic Characterization',
-    journal: 'Indian Journal of Forensic Medicine and Toxicology',
-    coAuthors: 'Dr. Pooja Rana et al.',
-    modality: 'Physicochemical & Elemental Pedology',
-    keywords: ['Soil Forensics', 'Density Gradient', 'Kerala Pedology'],
+    journal: 'Indian Journal of Forensic Medicine and Toxicology, 18(1)',
+    coAuthors: 'Kurian, E., Rana, P. & Kesharwani, L.',
+    modality: 'Physicochemical Soil Characterization',
+    keywords: ['Soil Forensics', 'Kottayam & Kollam', 'Trace Transfer'],
     abstract:
-      'Examines regional soil parameters across distinct forensic sampling zones in Kerala to establish discriminatory mineralogical and chemical profiles capable of linking physical trace deposits to geographic origin.',
+      'Compares soil specimens gathered across distinct crime-prone zones of Kottayam and Kollam districts, Kerala, evaluating discriminatory physical and chemical soil signatures for forensic site linkage.',
   },
   {
     id: 'pub-2',
     year: '2023',
-    category: 'Toxicology',
+    category: 'Food Forensics',
     title:
-      'Health Aspects Attributing to Composition of Energy Drinks and Their Scope in Forensic Science: A Review',
-    journal: 'International Journal of Forensic Science',
-    coAuthors: 'Dr. Pooja Rana et al.',
-    modality: 'Toxicological & Stimulant Literature Review',
-    keywords: ['Energy Drinks', 'Stimulant Toxicity', 'Food Forensics'],
+      'Qualitative and Quantitative Profiles of Major Macronutrient Elements Present in Energy Drinks Popular in India Using ICP-MS',
+    journal: 'Journal of Population Therapeutics and Clinical Pharmacology, 30(11), 528–539',
+    coAuthors: 'Rana, P. et al.',
+    modality: 'ICP-MS Macronutrient & Chemometric Profiling',
+    keywords: ['Energy Drinks', 'ICP-MS', 'Food Forensics'],
     abstract:
-      'Critically evaluates high-caffeine, taurine, and additive formulations in commercial energy beverages, mapping acute physiological toxicity pathways and analytical relevance in clinical and post-mortem forensic casework.',
+      'Generates qualitative and quantitative ICP-MS profiles of major macronutrient elements across popular Indian retail energy beverages, supporting chemometric differentiation and forensic provenance analysis.',
   },
   {
     id: 'pub-3',
     year: '2023',
-    category: 'Trace Evidence',
+    category: 'Toxicology',
     title:
-      'Identification of Diatom Genera at Different Ghats of Saryu River at Ayodhya, Uttar Pradesh for Forensic Consideration',
-    journal: 'International Journal for Multidisciplinary Research',
-    coAuthors: 'Dr. Pooja Rana et al.',
-    modality: 'Aquatic Microscopy & Diatom Taxonomy',
-    keywords: ['Diatom Test', 'Saryu River', 'Drowning Forensics'],
+      'Health Aspects Attributing to Composition of Energy Drinks and Their Scope in Forensic Science: A Review',
+    journal: 'International Journal of Forensic Science, 6(2), 97–103',
+    coAuthors: 'Rana, P. & Mishra, M.K.',
+    modality: 'Toxicological Composition Review',
+    keywords: ['Stimulant Additives', 'Health Risk', 'Forensic Perspective'],
     abstract:
-      'Documents baseline diatom flora distribution across riverside ghats of the Saryu River, creating an evidentiary reference index supporting drowning diagnosis and spatial site reconstruction.',
+      'Reviews the biochemical and toxicological implications of commercial energy drink ingredients alongside their emerging evidentiary scope across clinical toxicology and food forensics.',
   },
   {
     id: 'pub-4',
-    year: '2022',
-    category: 'Analytical Chemistry',
+    year: '2023',
+    category: 'Trace Evidence',
     title:
-      'ICP-MS Analysis of Selected Heavy Metals in Energy Drinks Popular in the Indian Market for Forensic Prospects',
-    journal: 'International Journal of Food and Nutritional Sciences',
-    coAuthors: 'Dr. Pooja Rana et al.',
-    modality: 'ICP-MS Trace Metal Quantification',
-    keywords: ['ICP-MS', 'Heavy Metals', 'Consumer Matrices'],
+      'Identification of Diatom Genera at Different Ghats of Saryu River at Ayodhya, Uttar Pradesh for Forensic Consideration',
+    journal: 'International Journal for Multidisciplinary Research, 5(5)',
+    coAuthors: 'Shukla, E., Rana, P. et al.',
+    modality: 'Aquatic Microscopy & Diatom Mapping',
+    keywords: ['Saryu River', 'Ayodhya Ghats', 'Diatom Forensics'],
     abstract:
-      'Applies Inductively Coupled Plasma Mass Spectrometry to quantify trace heavy-metal concentrations in retail beverages, evaluating regulatory safety margins and forensic adulteration signatures.',
+      'Maps freshwater diatom genera across riverside ghats of the Saryu River at Ayodhya, establishing reference taxonomic variation supporting forensic drowning investigation.',
   },
   {
     id: 'pub-5',
-    year: '2019',
-    category: 'Analytical Chemistry',
+    year: '2022',
+    category: 'Food Forensics',
     title:
-      'Elemental Analysis for Presence of Heavy Metals in Soil Samples, Gandhinagar, Gujarat: A Monitoring Study',
-    journal: 'Think India Journal',
-    coAuthors: 'Dr. Pooja Rana et al.',
-    modality: 'Environmental Elemental Monitoring',
-    keywords: ['Environmental Forensics', 'Soil Metals', 'Gujarat'],
+      'ICP-MS Analysis of Selected Heavy Metals in Energy Drinks Popular in the Indian Market for Forensic Prospects',
+    journal: 'International Journal of Food and Nutritional Sciences, 11(12), 19678–19683',
+    coAuthors: 'Rana, P. et al.',
+    modality: 'ICP-MS Trace Heavy-Metal Quantification',
+    keywords: ['Heavy Metals', 'ICP-MS', 'Indian Energy Drinks'],
     abstract:
-      'Characterizes heavy-metal accumulation baselines across urban and peri-urban soil profiles in Gandhinagar to inform both environmental toxicology monitoring and forensic soil databases.',
+      'Quantifies selected heavy metals present in commercially circulated Indian energy drinks via ICP-MS, assessing contamination thresholds and forensic elemental profiling prospects.',
+  },
+]
+
+export const MAGAZINE_ARTICLES = [
+  {
+    year: 'April 2023',
+    title: 'Khadya Forensics: Vidhi Vigyaan Mein Ubharta Khetra',
+    journal: 'Vigyaan (UGC-listed Science Periodical)',
   },
   {
-    id: 'pub-6',
-    year: '2008',
-    category: 'Toxicology',
+    year: 'September 2022',
+    title: 'Vartamaan Bharat Mein Forensic Ka Vistaar',
+    journal: 'Vigyaan (UGC-listed Science Periodical)',
+  },
+]
+
+export const CONFERENCES = [
+  {
+    year: '2024',
     title:
-      'Antioxidant Potential of Thyme Extract: Alleviation of N-Nitrosodiethylamine-Induced Oxidative Stress',
-    journal: 'Human & Experimental Toxicology',
-    coAuthors: 'Pooja Rana & G. Soni',
-    modality: 'Biochemical Toxicology & Oxidative Biomarkers',
-    keywords: ['N-Nitrosodiethylamine', 'Oxidative Stress', 'Hepatic Biomarkers'],
-    abstract:
-      'Investigates free-radical pathology triggered by nitrosamine exposure and demonstrates protective modulation of hepatic antioxidant enzyme defense and lipid peroxidation pathways.',
+      'Qualitative and Quantitative Profiles of Major Macronutrient Elements Present in Energy Drinks Popular in India Using ICP-MS',
+    venue: '4th International Conference on Recent Developments in Forensic Science (Forensic Gyan 2024), Vivekananda Global University, Jaipur',
+  },
+  {
+    year: '2023',
+    title: 'Modern Techniques of Ancestry Estimation in Forensic Anthropology – A Review',
+    venue: '19th IUAES–WAU World Anthropology Pre-Congress, IGNOU',
+  },
+  {
+    year: '2022',
+    title: 'Energy Drinks and their Scope under Food Forensics',
+    venue: '2nd International Conference on Recent Developments in Forensic Science (Forensic Gyan 2022), Jaipur',
+  },
+  {
+    year: '2017',
+    title: 'Rapid Detection of Plant Poisons through UV-Visible Spectroscopy and Chromatography',
+    venue: 'International Conference on Forensic Science and Cyber Security (2017)',
   },
 ]
 
@@ -444,126 +496,217 @@ export const ENGAGEMENT_TRACKS: EngagementTrack[] = [
   {
     id: 'lecture',
     code: 'TRACK 01',
-    name: 'Academic Keynote',
-    headline: 'Guest Lecture',
-    duration: 'Symposia · Faculty Development · Seminars',
-    deliverable: 'Format: Keynote Address + Analytical Lab Workshop',
+    name: 'University & Academy',
+    headline: 'Guest Lecture & FDPs',
+    duration: 'Symposia · Law Enforcement · Workshops',
+    deliverable: 'Focus: Forensic Toxicology, Serology & DNA Briefings',
     includes: [
-      'Keynote addresses on Forensic Toxicology & Trace Evidence',
-      'Curriculum & accreditation workshops for university departments',
-      'Hands-on ICP-MS and diatom microscopy demonstrations',
-      'In-person university visits or international virtual panels',
+      'Police academy modules on DNA evidence, SAECK & acid attack investigations',
+      'Guest lectures in Spectrometry, Chromatography & Toxicology (Forensic.India / Universities)',
+      'Outcome-Based Education (OBE) curriculum & forensics pedagogy',
+      'Food forensics & chemometric instrumentation workshops',
     ],
-    ctaLabel: 'Invite to Speak',
+    ctaLabel: 'Invite as Speaker',
   },
   {
     id: 'advisory',
     code: 'TRACK 02 · PRIMARY',
-    name: 'Scientific Review',
-    headline: 'Toxicology Advisory',
-    duration: 'Case Consultation · Method Audit',
-    deliverable: 'Deliverable: Blinded Peer Review & Technical Audit Brief',
+    name: 'Analytical & Lab',
+    headline: 'Instrumentation & Review',
+    duration: 'ICP-MS · GC-MS · Method Review',
+    deliverable: 'Focus: Food Forensics, Trace Metals & Evidence Evaluation',
     highlighted: true,
     includes: [
-      'Independent analytical review of toxicological dossiers',
-      'Evaluation of heavy-metal, stimulant, and nitrosamine assays',
-      'Laboratory chain-of-custody & method validation review',
-      'Peer review for indexed forensic & toxicology journals',
-      'Clear scientific literature synthesis & evidentiary commentary',
+      'Chemometric interpretation of ICP-MS, LC-MS, HPLC & FTIR datasets',
+      'Beverage/food matrix adulteration & heavy-metal risk assessment',
+      'Questioned documents, comparison microscopy & trace soil profiling review',
+      'Competition Jury evaluation (Scientific Investigation & Anti-Sabotage events)',
+      'Peer review & technical project proposal collaboration',
     ],
-    ctaLabel: 'Request Review',
+    ctaLabel: 'Request Consultation',
   },
   {
     id: 'research',
     code: 'TRACK 03',
     name: 'Doctoral & Grant',
     headline: 'Research Collaboration',
-    duration: 'Ph.D. Co-Supervision · Joint Publications',
-    deliverable: 'Scope: External Thesis Evaluation & Joint Manuscripts',
+    duration: '4 Ph.D. Scholars · 11 PG Dissertations',
+    deliverable: 'Scope: Co-Supervision · ANRF Grants · Co-Authored Studies',
     includes: [
-      'Inter-institutional research design in environmental & food forensics',
-      'Co-authored manuscripts & analytical data interpretation',
-      'Doctoral examination committee & external thesis evaluation',
-      'Multi-center soil, aquatic, and toxicological baseline studies',
+      'Doctoral & Master’s research co-supervision in forensic toxicology',
+      'Joint studies in diatoms, saliva microbiome, face recognition & soil evidence',
+      'External dissertation evaluation & interdisciplinary grant proposals',
+      'National & international symposium partnerships (India / Global Centers)',
     ],
     ctaLabel: 'Propose Collaboration',
   },
 ]
 
-export const ENDORSEMENTS: EndorsementItem[] = [
+export const RECOGNITION_HIGHLIGHTS: DistinctionCard[] = [
   {
-    id: 'end-1',
-    quote:
-      'Dr. Rana brings rare analytical discipline to forensic toxicology—her ability to connect molecular mechanisms with practical laboratory validation sets an extraordinary benchmark for our department.',
-    attribution: '— Senior Academic Colleague, Department of Forensic Science',
+    id: 'rec-1',
+    eyebrow: 'FELLOWSHIPS & NATIONAL GRANTS',
+    headline: 'UGC-JRF (2021) · 5× UGC-NET · ANRF Early Career Qualifier',
+    detail:
+      'Qualified the Technical Evaluation Round under the Prime Minister Early Career Research Grant (ANRF), awarded UGC Junior Research Fellowship (2021), and cleared 5 cycles of UGC-NET in Forensic Science (2018–2021). Screened in at SSB Bhopal for CDS-I (2017).',
+    affiliation: 'HONOURS & COMPETITIVE CREDENTIALS',
   },
   {
-    id: 'end-2',
-    quote:
-      'Under her doctoral mentorship, complex mass-spectrometry workflows and soil characterization protocols become crystal clear. She demands precision without ever losing intellectual warmth.',
-    attribution: '— Postgraduate & Doctoral Research Scholar, Toxicology Lab',
+    id: 'rec-2',
+    eyebrow: 'LAW-ENFORCEMENT TRAINING & JURY',
+    headline: 'U.P. & Kerala Police Academies · Inter-Battalion PAC Jury',
+    detail:
+      'Served as Resource Person at U.P. Police Academy (Moradabad, 2022–2023) training officers on DNA evidence, SAECK kits, and acid attack investigations, Guest Lecturer at Kerala Police Academy (Calicut, 2021), and Jury Member for 22nd & 23rd Inter-Battalion PAC Scientific Investigation Competitions (2023–2024).',
+    affiliation: 'ACADEMIC SERVICE & NATIONAL JURY APPOINTMENTS',
   },
   {
-    id: 'end-3',
-    quote:
-      'Her keynote presentations translate intricate biochemical toxicology and environmental trace studies into compelling, courtroom-relevant scholarship that engages both students and senior practitioners.',
-    attribution: '— Program Chair, National Forensic Science Symposium',
+    id: 'rec-3',
+    eyebrow: 'GLOBAL & NATIONAL LAB EXPOSURE',
+    headline: 'FIU Global Forensic Center (USA) · IIT Madras · FSL Attachments',
+    detail:
+      'Completed Global Forensic and Justice Center (Florida International University, USA, 2024) programs on Drug Field Testing & Homeland Security, IIT Madras / IIT Bombay NPTEL+ C–H Functionalization workshop (2025), Capacity Building at NFSU Gandhinagar (2025), and lab attachments across FSL Prayagraj, RFSL Ahmedabad, and RFSL Bikaner.',
+    affiliation: 'INTERNATIONAL EXPOSURE & LABORATORY TRAINING',
   },
 ]
 
 export const ACADEMIC_PROFILES = [
   {
-    label: 'ORCID',
-    handle: 'Add ORCID iD',
-    href: 'https://orcid.org',
-  },
-  {
-    label: 'Google Scholar',
-    handle: 'Dr. Pooja Rana · Forensic Science',
-    href: 'https://scholar.google.com',
+    label: 'Email',
+    handle: 'poojarana.phd@gmail.com',
+    href: 'mailto:poojarana.phd@gmail.com',
   },
   {
     label: 'ResearchGate',
-    handle: 'Forensic Toxicology & Chemistry',
-    href: 'https://www.researchgate.net',
+    handle: 'profile/Pooja-Rana-24',
+    href: 'https://www.researchgate.net/profile/Pooja-Rana-24',
   },
   {
     label: 'LinkedIn',
-    handle: 'Academic & Advisory Profile',
-    href: 'https://www.linkedin.com',
+    handle: 'dr-pooja-rana-forensicscience',
+    href: 'https://www.linkedin.com/in/dr-pooja-rana-forensicscience',
+  },
+  {
+    label: 'Google Scholar',
+    handle: 'Indexed Forensics & ICP-MS Work',
+    href: 'https://scholar.google.com/scholar?q=Pooja+Rana+Forensic+Science+Energy+Drinks',
   },
 ]
 
 export const CV_DOSSIER = {
-  appointment: [
+  experience: [
     {
-      period: 'CURRENT APPOINTMENT',
-      role: 'Professor of Forensic Science & Toxicology Researcher',
+      period: 'JUNE 2025 – PRESENT',
+      role: 'Assistant Professor',
+      institution: 'Lovely Professional University, Phagwara, Punjab',
+      notes:
+        'Teaching undergraduate and postgraduate forensic science courses; supervising postgraduate dissertations and 4 Ph.D. scholars; actively engaged in Outcome-Based Education (OBE) curriculum development, research, and academic mentoring.',
+    },
+    {
+      period: 'JAN–MAR 2022 & OCT 2022–JAN 2023',
+      role: 'Resource Person (Guest Lecturer)',
+      institution: 'U.P. Police Academy, Moradabad',
+      notes:
+        'Conducted specialized law-enforcement training sessions on DNA evidence, Sexual Assault Evidence Collection Kits (SAECK), acid attack investigations, and crimes against women.',
+    },
+    {
+      period: 'SESSION OF 2021–22',
+      role: 'Guest Lecturer',
       institution:
-        'Department of Forensic Science · Lovely Professional University (LPU), Punjab, India',
-      focus:
-        'University instruction, postgraduate & doctoral research supervision, analytical forensic chemistry, food forensics, and environmental toxicology.',
+        'Centre for Diploma in Laboratory Technology, Dept. of Zoology, Ewing Christian College, Allahabad',
+      notes:
+        'Delivered undergraduate lecture modules covering foundational and applied topics under Forensic Serology.',
+    },
+    {
+      period: 'JUNE – SEPT 2021',
+      role: 'Guest Lecturer',
+      institution:
+        'Department of Life Science, University of Calicut · Kerala Police Academy, Calicut',
+      notes:
+        'Delivered lectures on core forensic science methodologies for postgraduate students.',
+    },
+    {
+      period: '2019 – 2020',
+      role: 'Assistant Professor',
+      institution: 'Lovely Professional University, Phagwara, Punjab',
+      notes:
+        'Taught undergraduate and postgraduate courses in Forensic Science and contributed to departmental academic initiatives.',
     },
   ],
   education: [
     {
-      degree: 'Doctorate / Ph.D. in Toxicology & Forensic Science',
-      domain: 'Biochemistry · Oxidative Stress Toxicology · Analytical Forensic Chemistry',
+      period: '2020 – 2025',
+      degree: 'Doctor of Philosophy (Ph.D.), Forensic Science',
+      institution:
+        'Department of Forensic Science · Sam Higginbottom University of Agriculture, Technology and Sciences (SHUATS), Prayagraj',
+      score: 'CGPA: 8.33 / 10',
       notes:
-        'Investigated N-nitrosodiethylamine-induced oxidative injury, hepatic antioxidant modulation, and quantitative toxicological profiling.',
+        'Thesis: "A chemometric approach to analyse macro and micro nutrients present in energy drinks for forensic perspective".',
+    },
+    {
+      period: '2017 – 2019',
+      degree: 'M.Sc. Forensic Science',
+      institution: 'Institute of Forensic Science · Gujarat Forensic Sciences University (GFSU), Gujarat',
+      score: 'CPI: 8.86 / 10 (83.6%)',
+      notes:
+        'Dissertation: "Impact of acute lead exposure on locomotion behaviour of C. elegans".',
+    },
+    {
+      period: '2014 – 2017',
+      degree: 'B.Sc. (Hons.) Forensic Science',
+      institution: 'Amity Institute of Forensic Science · Amity University, Noida',
+      score: 'CGPA: 7.37 / 10 (73.7%)',
+      notes:
+        'Also completed a concurrent 3-year certificate course (2014–2017) in English & Communication Skills, Behavioral Science, and Spanish.',
     },
   ],
-  instrumentation: [
-    'Inductively Coupled Plasma Mass Spectrometry (HR-ICP-MS)',
-    'Liquid Chromatography–Quadrupole Time-of-Flight MS (LC-qTOF)',
-    'Capillary Gas Chromatography (GC) with Autosampler',
-    'Darkfield, Phase-Contrast & Cross-Polarized Optical Microscopy',
-    'Density-Gradient & Physicochemical Pedological Analysis',
-    'Biochemical Oxidative Stress & Enzymatic Antioxidant Assays',
+  internships: [
+    { period: 'Dec 2024', org: 'FSL, Prayagraj — Forensic Chemistry & Toxicology' },
+    { period: 'Oct–Dec 2022', org: 'Rohilkhand Laboratory & Research Center, Bareilly — Instrument Lab' },
+    { period: 'July–Aug 2018', org: 'RFSL, Ahmedabad — Forensic Toxicology' },
+    { period: 'May–June 2017', org: 'RFSL, Bikaner — Forensic Biology, Serology & Mobile Forensic Unit' },
+    { period: 'June 2016', org: 'RFSL, Bikaner — Forensic Biology' },
+    { period: 'June 2015', org: 'Sardar Patel Medical College, Bikaner' },
   ],
-  teachingAndService: [
-    'Core Postgraduate & Undergraduate Coursework: Forensic Toxicology, Analytical Chemistry, Trace Evidence Examination',
-    'Doctoral & Master’s Thesis Guidance across Soil Characterization, Diatom Forensics & Heavy-Metal Profiling',
-    'Peer Review & Scientific Method Validation for National and International Forensic Journals',
+  instrumentation: [
+    'Analytical Instrumentation: ICP-MS, LC-MS, HPLC, Headspace GC-MS, FTIR, UV-Visible Spectrophotometer, Microwave Digestion System',
+    'Optical & Document Scopes: Video Spectral Comparator (VSC), Comparison & Stereo Microscopes, UV Cabinet',
+    'Centrifugation & Thermal Prep: Table-top & High-Speed Refrigerated Centrifuge, Autoclave, Incubator, Water Bath, Ice Flaker',
+    'Physicochemical & Prep Suite: Digital pH Meter, Ultrasonicator, Homogenizer, Vortex Mixer',
+    'Core Methodologies: Chemometric Data Analysis, Outcome-Based Education (OBE), Evidence Interpretation',
+    'Laboratory Management: Chain-of-Custody Validation, Project Proposal Development & Interdisciplinary Research',
+  ],
+  supervisionAndService: [
+    'Ph.D. Supervision: Currently guiding 4 Ph.D. scholars in forensic science and analytical toxicology.',
+    'Master’s Dissertations: Guided 6 PG dissertations (forensic document examination, anti-corruption investigations, forensic face recognition, diatom analysis, saliva microbiome studies, heavy metal toxicity assessment) and currently guiding 5 ongoing PG students.',
+    'Invited Speaker (Forensic.India): Guest lecturer in Forensic Toxicology (Winter Internship Programme 2025) and workshops on Spectrophotometry, Chromatography, and Toxicology Risk Assessment (2020).',
+    'Jury Member: 22nd & 23rd Inter-Battalion PAC (Eastern Zone) Competitions in Scientific Investigation, Police Photography, Computer, Anti-Sabotage Check, Videography & Dog Squad Events (2023, 2024); SHUATS Departmental Competitions (2024).',
+    'FDPs & Capacity Building: Integrity & Interdisciplinary Law Interface FDP (Integral Univ. Lucknow, Aug 2026); Forensic Linguistics Programme (NFSU Gandhinagar, 2025); LPU Research Paper Writing & Mentorship FDPs (2025); IIT Madras NPTEL+ C–H Functionalization (2025); FIU USA Homeland Security & Drug Field Testing (2024).',
+    'Credentials & Languages: UGC-JRF (2021), 5× UGC-NET (2018–2021), ANRF PM Early Career Technical Round Qualifier, SSB Bhopal Screened-In (CDS-I 2017), NPTEL Water Quality Certificate, INFORESCON 2017 Volunteer · Fluent in English, Hindi, Punjabi, Gujarati, Marwari; Intermediate Spanish; Basic Russian.',
+  ],
+  references: [
+    {
+      name: 'Dr. Munish Kumar Mishra',
+      role: 'Professor, Department of Forensic Science, SHUATS, Prayagraj, U.P.',
+      phone: '+91-9451093801',
+      email: 'munish.mishra@shiats.edu.in',
+    },
+    {
+      name: 'Dr. Lav Kesharwani',
+      role: 'Professor, Department of Forensic Science, SHUATS, Prayagraj, U.P.',
+      phone: '+91-9336862259',
+      email: 'lav.kesharwani@shiats.edu.in',
+    },
+    {
+      name: 'Dr. A. M. Khan',
+      role: 'Deputy Director (Retd.), State Forensic Science Laboratory, Lucknow, U.P.',
+      phone: '+91-9335645456',
+      email: 'dramkhan12@gmail.com',
+    },
+    {
+      name: 'Raj Kumar Mehta',
+      role: 'Assistant Director, Biology Division, Regional Forensic Science Laboratory, Bikaner, Rajasthan',
+      phone: '+91-9269065276',
+      email: 'rajkumarfsl98@gmail.com',
+    },
   ],
 }

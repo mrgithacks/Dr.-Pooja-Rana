@@ -4,11 +4,12 @@ import {
   ArrowUpRight,
   BookOpen,
   FileText,
+  Globe,
   GraduationCap,
   Linkedin,
   Mail,
 } from 'lucide-react'
-import { ABOUT_IMAGE, ABOUT_PROFILE, CV_DOSSIER } from '@/data/portfolioData'
+import { ABOUT_IMAGE, ABOUT_PROFILE, CONTACT_INFO, CV_DOSSIER } from '@/data/portfolioData'
 import { useLenis } from '@/context/LenisContext'
 import { Magnetic } from '@/components/Magnetic'
 
@@ -84,17 +85,27 @@ export function AboutSection({ onOpenCV, onOpenInquiry }: AboutSectionProps) {
               <BookOpen size={16} strokeWidth={1.5} />
             </button>
             <a
-              href="https://scholar.google.com/scholar?q=Dr+Pooja+Rana+Forensic+Toxicology"
+              href={CONTACT_INFO.scholarUrl}
               target="_blank"
               rel="noreferrer"
-              title="Google Scholar & Academic Record"
+              title="Google Scholar Search"
               aria-label="Google Scholar Profile"
               className="p-2.5 border border-white/15 bg-[#050505] text-white/65 hover:text-black hover:bg-white hover:border-white transition-all"
             >
               <GraduationCap size={16} strokeWidth={1.5} />
             </a>
             <a
-              href="https://www.linkedin.com"
+              href={CONTACT_INFO.researchGateUrl}
+              target="_blank"
+              rel="noreferrer"
+              title="ResearchGate Profile (Pooja-Rana-24)"
+              aria-label="ResearchGate Profile"
+              className="p-2.5 border border-white/15 bg-[#050505] text-white/65 hover:text-black hover:bg-white hover:border-white transition-all"
+            >
+              <Globe size={16} strokeWidth={1.5} />
+            </a>
+            <a
+              href={CONTACT_INFO.linkedinUrl}
               target="_blank"
               rel="noreferrer"
               title="LinkedIn Profile"
@@ -252,7 +263,7 @@ export function AboutSection({ onOpenCV, onOpenInquiry }: AboutSectionProps) {
             </h3>
           </div>
           <p className="font-sans font-light text-xs text-white/55 max-w-md leading-relaxed">
-            {CV_DOSSIER.appointment[0].institution}
+            {CV_DOSSIER.experience[0].institution} · Trained across FSL Prayagraj, RFSL Ahmedabad &amp; RFSL Bikaner
           </p>
         </div>
 
@@ -267,6 +278,22 @@ export function AboutSection({ onOpenCV, onOpenInquiry }: AboutSectionProps) {
               </span>
             </div>
           ))}
+        </div>
+
+        <div className="mt-6 border border-white/10 bg-[#040404] p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <span className="font-mono text-[0.65rem] tracking-[0.22em] uppercase text-white/45 shrink-0">
+            LANGUAGES PROFICIENCY
+          </span>
+          <div className="flex flex-wrap gap-2">
+            {ABOUT_PROFILE.languages.map((lang) => (
+              <span
+                key={lang}
+                className="font-mono text-[0.62rem] tracking-[0.14em] uppercase text-white/75 border border-white/15 px-2.5 py-1"
+              >
+                {lang}
+              </span>
+            ))}
+          </div>
         </div>
       </motion.div>
     </section>

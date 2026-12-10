@@ -1,5 +1,6 @@
-import { BookOpen, FileText, Gamepad2, GraduationCap, Linkedin, Mail } from 'lucide-react'
+import { BookOpen, FileText, Gamepad2, Globe, GraduationCap, Linkedin, Mail } from 'lucide-react'
 import { useLenis } from '@/context/LenisContext'
+import { CONTACT_INFO } from '@/data/portfolioData'
 
 interface FooterProps {
   activeView: 'portfolio' | 'cv' | 'games'
@@ -22,12 +23,12 @@ export function Footer({ activeView, onSwitchView, onOpenInquiry }: FooterProps)
     <footer className="py-10 md:py-12 px-5 sm:px-8 md:px-16 bg-black print:hidden">
       <div className="flex flex-col md:flex-row justify-between items-center gap-5 md:gap-6">
         <span className="font-sans font-light text-xs tracking-[0.22em] sm:tracking-[0.25em] uppercase text-white text-center md:text-left">
-          DR. POOJA RANA · PH.D. TOXICOLOGY
+          DR. POOJA RANA · PH.D., UGC-NET, JRF/SRF
         </span>
 
         <span className="font-sans font-light text-xs text-white/35 text-center leading-relaxed">
-          © {new Date().getFullYear()} Dr. Pooja Rana · Professor of Forensic Science. All rights
-          reserved.
+          © {new Date().getFullYear()} Dr. Pooja Rana · Assistant Professor of Forensic Science.
+          All rights reserved.
         </span>
 
         <div className="flex items-center gap-2 sm:gap-3">
@@ -76,7 +77,17 @@ export function Footer({ activeView, onSwitchView, onOpenInquiry }: FooterProps)
             <GraduationCap size={18} strokeWidth={1.5} />
           </a>
           <a
-            href="https://www.linkedin.com"
+            href={CONTACT_INFO.researchGateUrl}
+            target="_blank"
+            rel="noreferrer"
+            aria-label="ResearchGate Profile"
+            title="ResearchGate"
+            className="p-2.5 text-white/50 hover:text-white transition-colors"
+          >
+            <Globe size={18} strokeWidth={1.5} />
+          </a>
+          <a
+            href={CONTACT_INFO.linkedinUrl}
             target="_blank"
             rel="noreferrer"
             aria-label="LinkedIn Profile"

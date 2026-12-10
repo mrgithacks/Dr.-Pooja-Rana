@@ -1,6 +1,7 @@
 import { motion } from 'motion/react'
 import { ArrowUpRight, Mail } from 'lucide-react'
 import { Magnetic } from '@/components/Magnetic'
+import { CONTACT_INFO } from '@/data/portfolioData'
 
 interface ContactCTASectionProps {
   onOpenInquiry: (track?: string) => void
@@ -10,23 +11,23 @@ interface ContactCTASectionProps {
 const DOSSIER_INDEX = [
   {
     code: '01',
-    label: 'ACADEMIC CHAIR',
-    value: 'Department of Forensic Science · Lovely Professional University',
+    label: 'ACADEMIC APPOINTMENT',
+    value: 'Assistant Professor, Dept. of Forensic Science · Lovely Professional University, Phagwara',
   },
   {
     code: '02',
-    label: 'DOCTORATE',
-    value: 'Ph.D. in Toxicology & Biochemistry · Analytical Forensics',
+    label: 'EDUCATION & FELLOWSHIP',
+    value: 'Ph.D. (SHUATS Prayagraj) · M.Sc. (GFSU Gujarat) · UGC-JRF & 5× UGC-NET Qualifier',
   },
   {
     code: '03',
-    label: 'ENGAGEMENT SCOPE',
-    value: 'Keynote Symposia · Forensic Review · Ph.D. Co-Supervision',
+    label: 'DIRECT CORRESPONDENCE',
+    value: `${CONTACT_INFO.email} · ${CONTACT_INFO.phone}`,
   },
   {
     code: '04',
-    label: 'INSTRUMENTATION',
-    value: 'HR-ICP-MS · LC-qTOF · Diatom & Pedological Characterization',
+    label: 'INSTRUMENTATION & DOMAIN',
+    value: 'ICP-MS, LC-MS, HPLC, HS-GC-MS, FTIR · Forensic Chemistry, Food Forensics & Toxicology',
   },
 ]
 
@@ -116,8 +117,13 @@ export function ContactCTASection({ onOpenInquiry, onOpenCV }: ContactCTASection
           </div>
 
           <div className="border-t border-white/10 pt-5 flex flex-wrap items-center justify-between gap-3 text-[0.68rem] tracking-[0.2em] uppercase text-white/45">
-            <span>Academic &amp; Legal Inquiries</span>
-            <span className="text-white/75">Direct Desk Response</span>
+            <span>{CONTACT_INFO.baseLocation}</span>
+            <a
+              href={`mailto:${CONTACT_INFO.email}`}
+              className="text-white/75 hover:text-white transition-colors"
+            >
+              {CONTACT_INFO.email}
+            </a>
           </div>
         </div>
       </motion.div>

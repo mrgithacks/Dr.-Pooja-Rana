@@ -101,7 +101,7 @@ export function SpecialtiesSection({ onSelectTag }: SpecialtiesSectionProps) {
           <div className="relative h-40 sm:h-48 w-full overflow-hidden border border-white/15 bg-black">
             <img
               src="/images/plate-04.jpg"
-              alt="HR-ICP-MS elemental forensic toxicology instrument"
+              alt="ICP-MS elemental forensic food chemistry and toxicology instrument"
               loading="eager"
               decoding="async"
               className="w-full h-full object-cover object-center grayscale contrast-125 opacity-60 transition-transform duration-700 ease-out hover:scale-105"
@@ -112,10 +112,10 @@ export function SpecialtiesSection({ onSelectTag }: SpecialtiesSectionProps) {
             />
             <div className="absolute inset-x-4 bottom-3 flex flex-wrap items-center justify-between gap-2">
               <span className="font-mono text-[0.62rem] tracking-[0.22em] uppercase text-white/70">
-                PRIMARY DOCTORATE SPECIALIZATION
+                SHUATS PH.D. THESIS · LPU FACULTY FOCUS
               </span>
               <span className="font-mono text-[0.62rem] tracking-[0.2em] uppercase text-white/45">
-                HR-ICP-MS · OXIDATIVE ASSAYS
+                ICP-MS · ENERGY DRINK CHEMOMETRICS
               </span>
             </div>
           </div>

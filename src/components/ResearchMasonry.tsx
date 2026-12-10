@@ -8,10 +8,10 @@ import {
 
 const CATEGORIES: readonly ResearchCategory[] = [
   'All',
+  'Food Forensics',
   'Toxicology',
   'Trace Evidence',
   'Analytical Chemistry',
-  'Academic Practice',
 ]
 
 interface ResearchMasonryProps {

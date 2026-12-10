@@ -18,26 +18,29 @@ const GAME_PREVIEWS: {
 }[] = [
   {
     id: 'diatom',
-    code: 'LAB 01',
-    mode: '2D OPTICAL',
+    code: 'LAB 01 · v2.0',
+    mode: '40×/100× OCULAR',
     title: 'Darkfield Diatom Hunter',
-    mechanic: 'Pan river slides, dial Z-depth focus optics & lock µm calipers',
+    mechanic:
+      'Pan Saryu River slides with scan radar, toggle 100× oil immersion & dial µm calipers',
     icon: Microscope,
   },
   {
     id: 'centrifuge',
-    code: 'LAB 02',
-    mode: '2D PHYSICS',
-    title: 'Toxicant Centrifuge & ICP-MS',
-    mechanic: 'Aspirate solvent, balance 8-well rotor torque & lock ion spikes',
+    code: 'LAB 02 · v2.0',
+    mode: 'VECTOR + ICP-MS',
+    title: 'Centrifuge & ICP-MS Lab',
+    mechanic:
+      'Aspirate acid digests, zero 8-well vector imbalance & lock energy drink m/z spikes',
     icon: FlaskConical,
   },
   {
     id: 'soil3d',
-    code: 'LAB 03',
-    mode: '3D WEBGL',
-    title: '3D Balance & Soil Gradient',
-    mechanic: 'Equilibrate 3D pan weights & layer density columns for trace grains',
+    code: 'LAB 03 · v2.0',
+    mode: '3D WEBGL VERNIER',
+    title: '3D Pedology & Balance',
+    mechanic:
+      'Equilibrate 3D draft-shield pan weights & stratify 5-band Kerala soil columns',
     icon: Scale,
   },
 ]
@@ -59,14 +62,14 @@ export function GamePromoSection({ onOpenGames }: GamePromoSectionProps) {
           <div>
             <p className="font-mono text-[0.68rem] tracking-[0.28em] uppercase text-white/50 mb-3 inline-flex items-center gap-2">
               <Gamepad2 size={14} />
-              <span>TIME PASS GAMES · INTERACTIVE FORENSIC LAB</span>
+              <span>TIME PASS GAMES · V2.0 EDITION</span>
             </p>
             <h2 className="font-serif italic text-3xl sm:text-4xl md:text-5xl text-white">
               Step Inside the Lab.
             </h2>
             <p className="mt-3 font-sans font-light text-sm text-white/60 max-w-2xl leading-relaxed">
-              Three tactile 2D &amp; 3D forensic simulations—no quizzes, pure optical calibration,
-              centrifuge rotor physics, and 3D gravimetric density analysis.
+              Three v2.0 tactile 2D &amp; 3D forensic simulations built around Dr. Pooja Rana&apos;s
+              published Saryu River diatom, energy drink ICP-MS, and Kerala pedology research.
             </p>
           </div>
 

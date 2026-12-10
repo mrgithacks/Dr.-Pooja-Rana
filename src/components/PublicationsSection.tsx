@@ -2,7 +2,10 @@ import { useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import { ArrowUpRight, BookOpen, Check, ChevronDown, Copy } from 'lucide-react'
 import {
+  CONFERENCES,
+  MAGAZINE_ARTICLES,
   PUBLICATIONS,
+  PUBLICATION_METRICS,
   type PublicationCategory,
   type PublicationItem,
 } from '@/data/portfolioData'
@@ -10,9 +13,9 @@ import { ChromatogramTrace } from '@/components/ChromatogramTrace'
 
 const PUB_CATEGORIES: readonly PublicationCategory[] = [
   'All',
-  'Toxicology',
+  'Food Forensics',
   'Trace Evidence',
-  'Analytical Chemistry',
+  'Toxicology',
 ]
 
 interface PublicationsSectionProps {
@@ -59,7 +62,7 @@ export function PublicationsSection({
             Selected Publications
           </h2>
           <p className="font-mono text-[0.68rem] tracking-[0.2em] uppercase text-white/40">
-            6 Peer-Reviewed Studies · 2008–2024 · Toxicology · Pedology · Diatoms · ICP-MS
+            Selected Works · Food Forensics · Pedology · Diatom Taxonomy · ICP-MS
           </p>
         </div>
 
@@ -93,6 +96,20 @@ export function PublicationsSection({
             )
           })}
         </div>
+      </div>
+
+      {/* Scholarly Output Telemetry Row */}
+      <div className="relative z-10 grid grid-cols-2 lg:grid-cols-4 gap-px bg-white/15 border border-white/15 mb-10">
+        {PUBLICATION_METRICS.map((metric) => (
+          <div key={metric.label} className="bg-[#040404] p-5 sm:p-6">
+            <span className="block font-serif italic text-3xl sm:text-4xl text-white mb-1">
+              {metric.count}
+            </span>
+            <span className="block font-mono text-[0.62rem] tracking-[0.18em] uppercase text-white/55">
+              {metric.label}
+            </span>
+          </div>
+        ))}
       </div>
 
       <div className="relative z-10 border-t border-white/15">
@@ -218,6 +235,63 @@ export function PublicationsSection({
             </motion.div>
           )
         })}
+      </div>
+
+      {/* Conferences & Vigyaan Science Periodicals */}
+      <div className="relative z-10 mt-12 grid grid-cols-1 lg:grid-cols-12 gap-px bg-white/15 border border-white/15">
+        <div className="lg:col-span-7 bg-black p-6 sm:p-8 space-y-5">
+          <div className="flex items-center justify-between border-b border-white/10 pb-3">
+            <h3 className="font-mono text-[0.68rem] tracking-[0.24em] uppercase text-white/55">
+              SELECTED CONFERENCE PRESENTATIONS (2017–2024)
+            </h3>
+            <span className="font-mono text-[0.62rem] text-white/35">04</span>
+          </div>
+          <ul className="divide-y divide-white/10">
+            {CONFERENCES.map((conf) => (
+              <li key={conf.title} className="py-3.5 first:pt-0 last:pb-0 space-y-1">
+                <div className="flex items-baseline gap-3">
+                  <span className="font-mono text-[0.65rem] text-white/45 shrink-0">
+                    {conf.year}
+                  </span>
+                  <p className="font-serif text-sm sm:text-base text-white/90 leading-snug">
+                    {conf.title}
+                  </p>
+                </div>
+                <p className="pl-11 font-sans font-light text-xs text-white/55 leading-relaxed">
+                  {conf.venue}
+                </p>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <div className="lg:col-span-5 bg-[#040404] p-6 sm:p-8 flex flex-col justify-between gap-6">
+          <div className="space-y-5">
+            <div className="flex items-center justify-between border-b border-white/10 pb-3">
+              <h3 className="font-mono text-[0.68rem] tracking-[0.24em] uppercase text-white/55">
+                MAGAZINE ARTICLES (UGC-LISTED)
+              </h3>
+              <span className="font-mono text-[0.62rem] text-white/35">VIGYAAN</span>
+            </div>
+            <ul className="space-y-4">
+              {MAGAZINE_ARTICLES.map((art) => (
+                <li key={art.title} className="border-l border-white/25 pl-4 space-y-1">
+                  <span className="block font-mono text-[0.62rem] uppercase tracking-[0.18em] text-white/45">
+                    {art.year}
+                  </span>
+                  <p className="font-serif italic text-base text-white/90 leading-snug">
+                    “{art.title}”
+                  </p>
+                  <p className="font-sans font-light text-xs text-white/55">{art.journal}</p>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div className="border-t border-white/10 pt-4 font-mono text-[0.62rem] tracking-[0.18em] uppercase text-white/45 leading-relaxed">
+            Additional record: 6 Book Chapters &amp; 1 Patent Filed (see Full CV Dossier)
+          </div>
+        </div>
       </div>
     </section>
   )

@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from 'react'
-import { ArrowUpRight, Move } from 'lucide-react'
 
 type CursorVariant = 'default' | 'interactive' | 'inspect' | 'drag'
 
@@ -10,7 +9,13 @@ export function CustomCursor() {
   const [variant, setVariant] = useState<CursorVariant>('default')
 
   const cursorRef = useRef<HTMLDivElement>(null)
-  const posRef = useRef({ x: -100, y: -100, dirty: false })
+  const glassRef = useRef<HTMLDivElement>(null)
+  const posRef = useRef({
+    x: -120,
+    y: -120,
+    tilt: 0,
+    dirty: false,
+  })
   const variantRef = useRef<CursorVariant>('default')
   const visibleRef = useRef(false)
   const lastTargetRef = useRef<EventTarget | null>(null)
@@ -40,20 +45,29 @@ export function CustomCursor() {
     if (!enabled) return
 
     let rafId = 0
-    const flushPosition = () => {
-      rafId = 0
-      if (posRef.current.dirty && cursorRef.current) {
-        cursorRef.current.style.transform = `translate3d(${posRef.current.x}px, ${posRef.current.y}px, 0) translate(-50%, -50%)`
-        posRef.current.dirty = false
+    const decay = () => {
+      if (!glassRef.current || !cursorRef.current) return
+      const p = posRef.current
+      cursorRef.current.style.transform = `translate3d(${p.x}px, ${p.y}px, 0)`
+      p.tilt *= 0.84
+      glassRef.current.style.transform = `rotate(${p.tilt.toFixed(2)}deg)`
+      if (Math.abs(p.tilt) > 0.12) {
+        rafId = requestAnimationFrame(decay)
+      } else {
+        p.tilt = 0
+        glassRef.current.style.transform = 'rotate(0deg)'
+        rafId = 0
       }
     }
 
     const move = (e: MouseEvent) => {
-      posRef.current.x = e.clientX
-      posRef.current.y = e.clientY
-      posRef.current.dirty = true
+      const p = posRef.current
+      const dx = p.x > -100 ? e.clientX - p.x : 0
+      p.x = e.clientX
+      p.y = e.clientY
+      p.tilt = Math.max(-18, Math.min(18, dx * 0.55))
       if (!rafId) {
-        rafId = requestAnimationFrame(flushPosition)
+        rafId = requestAnimationFrame(decay)
       }
 
       if (!visibleRef.current) {
@@ -121,43 +135,178 @@ export function CustomCursor() {
   if (!enabled) return null
 
   const isInspect = variant === 'inspect'
-  const isDrag = variant === 'drag'
   const isInteractive = variant === 'interactive'
-  const isPill = isInspect || isDrag
-  const isShown = visible && !(isDrag && pressed)
+  const isDrag = variant === 'drag'
+
+  const scale = pressed
+    ? 0.86
+    : isInspect
+      ? 1.42
+      : isInteractive || isDrag
+        ? 1.18
+        : 1
 
   return (
     <div
       ref={cursorRef}
       aria-hidden="true"
-      className="fixed top-0 left-0 pointer-events-none z-[9999] print:hidden will-change-transform transition-opacity duration-150"
+      className="fixed top-0 left-0 pointer-events-none z-[9999] print:hidden transition-opacity duration-200 will-change-transform"
       style={{
-        transform: 'translate3d(-100px, -100px, 0) translate(-50%, -50%)',
-        mixBlendMode: isPill ? 'normal' : 'difference',
-        opacity: isShown ? 1 : 0,
+        opacity: visible ? 1 : 0,
+        transform: 'translate3d(-120px, -120px, 0)',
       }}
     >
-      {isInspect ? (
-        <div className="px-3.5 py-1.5 rounded-full bg-white text-black shadow-2xl border border-black/15 flex items-center gap-1.5">
-          <span className="font-sans font-medium text-[0.62rem] tracking-[0.22em] uppercase">
-            Inspect
-          </span>
-          <ArrowUpRight size={11} strokeWidth={2} />
-        </div>
-      ) : isDrag ? (
-        <div className="px-3.5 py-1.5 rounded-full bg-white text-black shadow-2xl border border-black/15 flex items-center gap-1.5">
-          <Move size={11} strokeWidth={2} />
-          <span className="font-sans font-medium text-[0.62rem] tracking-[0.2em] uppercase">
-            Drag · Flip
-          </span>
-        </div>
-      ) : (
+      {/* Offset so optical center of the circular glass lens aligns directly on pointer (0,0) */}
+      <div
+        ref={glassRef}
+        className="relative -translate-x-[17px] -translate-y-[17px] transition-transform duration-150 ease-out"
+      >
         <div
-          className={`rounded-full bg-white border border-white transition-[width,height] duration-150 ease-out ${
-            isInteractive ? 'w-12 h-12' : 'w-8 h-8'
-          }`}
-        />
-      )}
+          className="transition-transform duration-200 ease-out origin-[17px_17px]"
+          style={{ transform: `scale(${scale})` }}
+        >
+          <svg
+            width="54"
+            height="54"
+            viewBox="0 0 64 64"
+            fill="none"
+            className="drop-shadow-[0_3px_10px_rgba(0,0,0,0.65)] overflow-visible"
+          >
+            <defs>
+              <radialGradient id="forensicLensGrad" cx="35%" cy="30%" r="70%">
+                <stop offset="0%" stopColor="rgba(255,255,255,0.28)" />
+                <stop offset="55%" stopColor="rgba(255,255,255,0.06)" />
+                <stop offset="100%" stopColor="rgba(0,0,0,0.18)" />
+              </radialGradient>
+            </defs>
+
+            {/* Tapered Magnifying Glass Handle angled at 45 deg bottom-right */}
+            <g transform="rotate(45 17 17)">
+              {/* Handle collar */}
+              <rect
+                x="33.5"
+                y="14"
+                width="4"
+                height="6"
+                rx="1"
+                fill="#18181b"
+                stroke="#ffffff"
+                strokeOpacity="0.7"
+                strokeWidth="1"
+              />
+              {/* Main cylindrical ergonomic handle */}
+              <rect
+                x="37.5"
+                y="13.5"
+                width="20"
+                height="7"
+                rx="3.5"
+                fill="#09090b"
+                stroke="#ffffff"
+                strokeOpacity="0.88"
+                strokeWidth="1.25"
+              />
+              {/* Metallic highlight ridge on handle */}
+              <line
+                x1="40"
+                y1="15.8"
+                x2="54.5"
+                y2="15.8"
+                stroke="rgba(255,255,255,0.45)"
+                strokeWidth="0.9"
+                strokeLinecap="round"
+              />
+            </g>
+
+            {/* Glass Lens Interior Tint + Specular Reflection */}
+            <circle
+              cx="17"
+              cy="17"
+              r="14.5"
+              fill="url(#forensicLensGrad)"
+            />
+
+            {/* Outer dark bezel backing for contrast on pure white CTA sections */}
+            <circle
+              cx="17"
+              cy="17"
+              r="16.2"
+              stroke="rgba(0,0,0,0.75)"
+              strokeWidth="3.2"
+            />
+
+            {/* Primary Optical Chrome/White Frame Ring */}
+            <circle
+              cx="17"
+              cy="17"
+              r="15.2"
+              stroke={isInspect || isInteractive ? '#ffffff' : 'rgba(255,255,255,0.92)'}
+              strokeWidth={isInspect ? '2' : '1.6'}
+            />
+
+            {/* Curved optical glass reflection glint (top-left arc) */}
+            <path
+              d="M 9.5 11.2 A 10.5 10.5 0 0 1 20.5 7.4"
+              stroke="rgba(255,255,255,0.75)"
+              strokeWidth="1.4"
+              strokeLinecap="round"
+            />
+            <path
+              d="M 8 14 A 10.5 10.5 0 0 1 8.8 11.8"
+              stroke="rgba(255,255,255,0.45)"
+              strokeWidth="1.2"
+              strokeLinecap="round"
+            />
+
+            {/* Rotating Micrometer Reticle ticks on Inspect / Drag states */}
+            {(isInspect || isDrag) && (
+              <g>
+                <circle
+                  cx="17"
+                  cy="17"
+                  r="11.2"
+                  stroke="rgba(255,255,255,0.55)"
+                  strokeWidth="0.85"
+                  strokeDasharray="2.5 3.5"
+                >
+                  <animateTransform
+                    attributeName="transform"
+                    type="rotate"
+                    from="0 17 17"
+                    to="360 17 17"
+                    dur="6s"
+                    repeatCount="indefinite"
+                  />
+                </circle>
+              </g>
+            )}
+
+            {/* Center pinpoint crosshair / lens focal point */}
+            {isInspect ? (
+              <g stroke="#ffffff" strokeWidth="1" strokeOpacity="0.9">
+                <line x1="12.5" y1="17" x2="21.5" y2="17" />
+                <line x1="17" y1="12.5" x2="17" y2="21.5" />
+              </g>
+            ) : (
+              <circle
+                cx="17"
+                cy="17"
+                r={isInteractive ? '2.2' : '1.4'}
+                fill="#ffffff"
+                stroke="#000000"
+                strokeWidth="0.6"
+              />
+            )}
+          </svg>
+
+          {/* Compact Mode Badge beside Magnifier */}
+          {(isInspect || isDrag) && (
+            <span className="absolute left-[40px] -top-[4px] bg-black/90 border border-white/40 px-1.5 py-0.5 font-mono text-[8px] tracking-[0.18em] uppercase text-white whitespace-nowrap">
+              {isDrag ? 'DRAG 3D' : 'INSPECT'}
+            </span>
+          )}
+        </div>
+      </div>
     </div>
   )
 }

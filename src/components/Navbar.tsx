@@ -192,7 +192,7 @@ export function Navbar({
           >
             <div className="flex items-center justify-between">
               <span className="font-sans font-light text-xs tracking-[0.25em] uppercase text-white/60">
-                DR. POOJA RANA · PH.D.
+                DR. POOJA RANA · PH.D., UGC-NET, JRF/SRF
               </span>
               <button
                 type="button"
@@ -252,7 +252,7 @@ export function Navbar({
 
             <div className="border-t border-white/15 pt-6 flex flex-col gap-4">
               <p className="font-sans font-light text-xs tracking-[0.2em] uppercase text-white/45">
-                Professor of Forensic Science · Toxicology
+                Assistant Professor of Forensic Science · LPU Phagwara
               </p>
               <button
                 type="button"
