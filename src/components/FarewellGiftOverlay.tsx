@@ -272,19 +272,23 @@ function playCelebrationAudio(type: 'unlock' | 'cracker' | 'chime', muted: boole
 const LETTER_STANZAS = [
   {
     id: 's1',
-    text: 'Aaj jab aap is university se apne naye aur bright safar ki taraf badh rahi hain, toh sach kahein Ma’am… dil thoda bhaari zaroor hai, par usse bhi zyada garv aur gratitude hai. 🤍🌸 Aisi teachers zindagi mein bahut kam milti hain jo sirf syllabus nahi, balki sochne ka tareeka, mehnat ki izzat, aur lab mein har chhote trace ke peeche ka sach dekhna sikha jaati hain.',
+    text: 'Aaj jab aap is university se apne naye aur aur bhi roshan safar ki taraf kadam badha rahi hain, toh sach poochhein Ma’am… dil sach mein thoda bhaari ho gaya hai, par usse kahin zyada garv, izzat aur shukriya mehsoos ho raha hai. 🤍🌸 Kuch teachers aise hote hain jo sirf kitaabein aur syllabus nahi padhaate, balki apne shabdon, muskurahat aur confidence se zindagi bhar ke liye sochne ka nazariya badal dete hain — aur aap humesha unhi mein se ek rahi hain.',
   },
   {
     id: 's2',
-    text: 'Mere (Chandan) aur Manish ke liye toh aapke saath ye Master’s (M.Sc.) ka bas 1st hi semester tha… par yakeen maniye Ma’am, sirf isi ek semester mein aapne jitni clarity, pyaar aur warmth ke saath har concept samjhaya, usne hum dono ke dil mein hamesha ke liye ek khaas jagah bana li hai. 🔬✨ Pehle hi semester mein aapse padhne ko milna humari sabse badi khushkismati rahi.',
+    text: 'Mere (Chandan) aur Manish ke liye toh M.Sc. Digital Forensics ka ye bas pehla hi semester tha aapke saath… aur hum dono is baat par khud ko sach mein khushkismat maante hain ki pehle hi semester mein humein aapse Introduction to Forensic Science aur Cyber Law jaise subjects padhne ka mauka mila. 💻⚖️✨ Har lecture mein jis tarah aap mushkil topics aur legal concepts ko itni clarity, patience aur apnapan ke saath samjhaati thin, usne har class ko humesha ke liye yaadgar bana diya.',
   },
   {
     id: 's3',
-    text: 'Aur Kanika Chauhan, jo yahin se apni Ph.D. kar rahi hain — unke liye toh aap hamesha unki sabse favorite teacher, ek true mentor aur sabse badi strength rahi hain. 🎓💐 Lab ki har subah se lekar research ke har mushkil mod tak, aapka saath, muskurahat aur guidance unke liye hamesha ek inspiration bankar saath rahegi.',
+    text: 'Shayad saath sirf isi ek semester ka tha, par us ek semester mein aapne jitni warmth, encouragement aur positive energy hum Digital Forensics ke students ko di, woh kisi bhi lambe safar se kam nahi rahi. 🕊️📚 Class mein har chhote doubt ko smile ke saath sunna, har student par barabar bharosa rakhna aur aage badhne ka honsla dena — hum dono ye pal kabhi nahi bhoolenge Ma’am.',
   },
   {
     id: 's4',
-    text: 'Jaate hue bas ek chhoti si koshish ki hai ki aapki poori mehnat, papers, CV aur forensic simulations ko ek jagah saja kar aapko dedicate kar sakein — taaki jahan bhi aap jaayein, hamari taraf se ye yaad hamesha aapke saath rahe. 🌟🫶',
+    text: 'Aur Kanika Chauhan, jo yahin se apni Ph.D. kar rahi hain — unke liye toh aap hamesha se sirf ek professor nahi, balki unki sabse favorite teacher, ek true mentor aur sabse badi strength rahi hain. 🎓💐 Unki Ph.D. journey ke har mushkil mod, har sawaal aur har guidance mein aapka saath, bharosa aur muskurahat hamesha unke liye ek inspiration bankar saath chalegi.',
+  },
+  {
+    id: 's5',
+    text: 'Aaj aapke is naye safar par, hum teeno ki taraf se ye ek chhoti si par dil se ki gayi koshish hai — taaki aapki poori mehnat, research papers, CV aur vision ko humesha ke liye ek khaas jagah saja sakein. Jahan bhi aap jaayein, dil se dua hai ki aapko har kadam par behisaab izzat, khushiyan aur kamyabi milti rahe — aur humari ye chhoti si yaad humesha aapke chehre par ek pyari si muskaan laati rahe. 🌟🫶✨',
   },
 ]
 
@@ -1100,8 +1104,8 @@ export function FarewellGiftOverlay({ onPhaseChange }: FarewellGiftOverlayProps)
                     initial={{ opacity: 0, y: 18, filter: 'blur(4px)' }}
                     animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
                     transition={{
-                      delay: 0.35 + index * 0.65,
-                      duration: 0.62,
+                      delay: 0.3 + index * 0.45,
+                      duration: 0.58,
                       ease: [0.22, 1, 0.36, 1],
                     }}
                   >
@@ -1114,24 +1118,30 @@ export function FarewellGiftOverlay({ onPhaseChange }: FarewellGiftOverlayProps)
               <motion.div
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 3.0, duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
+                transition={{ delay: 2.65, duration: 0.62, ease: [0.22, 1, 0.36, 1] }}
                 className="relative z-10 mt-7 border-2 border-[#c98b32]/65 bg-gradient-to-r from-[#fef3c7]/80 via-[#fffbeb] to-[#fef3c7]/80 p-5 sm:p-6 space-y-3"
               >
                 <p className="font-serif italic text-lg sm:text-xl text-[#832811] leading-snug">
                   🎁 &ldquo;Ma&apos;am, it&apos;s your gift from our side to you — aapki poori
-                  mehnat, papers aur forensic archive hamesha ke liye is portfolio mein zinda
-                  rahegi.&rdquo; 🤍
+                  mehnat, papers aur yaadein hamesha ke liye is portfolio mein zinda
+                  rahengi.&rdquo; 🤍
                 </p>
 
                 <div className="pt-3 border-t border-[#2b132b]/15">
                   <p className="font-mono text-[10px] tracking-[0.2em] uppercase text-[#6e5544] mb-1">
                     Hamesha aapke students &amp; admirers 🫶
                   </p>
-                  <p className="font-serif text-sm sm:text-base text-[#18120e] font-medium">
-                    Chandan Pandey <span className="text-[#6e5544] text-xs">(M.Sc. 1st Sem)</span>{' '}
+                  <p className="font-serif text-sm sm:text-base text-[#18120e] font-medium leading-relaxed">
+                    Chandan Pandey{' '}
+                    <span className="text-[#6e5544] text-xs">
+                      (M.Sc. Digital Forensics · 1st Sem)
+                    </span>{' '}
                     · Kanika Chauhan{' '}
                     <span className="text-[#6e5544] text-xs">(Ph.D. Scholar)</span> · Manish Kr.
-                    Singh <span className="text-[#6e5544] text-xs">(M.Sc. 1st Sem)</span>
+                    Singh{' '}
+                    <span className="text-[#6e5544] text-xs">
+                      (M.Sc. Digital Forensics · 1st Sem)
+                    </span>
                   </p>
                 </div>
               </motion.div>
@@ -1140,7 +1150,7 @@ export function FarewellGiftOverlay({ onPhaseChange }: FarewellGiftOverlayProps)
               <motion.div
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
-                transition={{ delay: 3.45, duration: 0.5 }}
+                transition={{ delay: 3.05, duration: 0.5 }}
                 className="relative z-10 mt-7 flex flex-col sm:flex-row items-center justify-between gap-3"
               >
                 <button
