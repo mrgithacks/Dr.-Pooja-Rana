@@ -638,7 +638,6 @@ export const CV_DOSSIER = {
       degree: 'Doctor of Philosophy (Ph.D.), Forensic Science',
       institution:
         'Department of Forensic Science · Sam Higginbottom University of Agriculture, Technology and Sciences (SHUATS), Prayagraj',
-      score: 'CGPA: 8.33 / 10',
       notes:
         'Thesis: "A chemometric approach to analyse macro and micro nutrients present in energy drinks for forensic perspective".',
     },
@@ -646,7 +645,6 @@ export const CV_DOSSIER = {
       period: '2017 – 2019',
       degree: 'M.Sc. Forensic Science',
       institution: 'Institute of Forensic Science · Gujarat Forensic Sciences University (GFSU), Gujarat',
-      score: 'CPI: 8.86 / 10 (83.6%)',
       notes:
         'Dissertation: "Impact of acute lead exposure on locomotion behaviour of C. elegans".',
     },
@@ -654,7 +652,6 @@ export const CV_DOSSIER = {
       period: '2014 – 2017',
       degree: 'B.Sc. (Hons.) Forensic Science',
       institution: 'Amity Institute of Forensic Science · Amity University, Noida',
-      score: 'CGPA: 7.37 / 10 (73.7%)',
       notes:
         'Also completed a concurrent 3-year certificate course (2014–2017) in English & Communication Skills, Behavioral Science, and Spanish.',
     },
@@ -682,31 +679,5 @@ export const CV_DOSSIER = {
     'Jury Member: 22nd & 23rd Inter-Battalion PAC (Eastern Zone) Competitions in Scientific Investigation, Police Photography, Computer, Anti-Sabotage Check, Videography & Dog Squad Events (2023, 2024); SHUATS Departmental Competitions (2024).',
     'FDPs & Capacity Building: Integrity & Interdisciplinary Law Interface FDP (Integral Univ. Lucknow, Aug 2026); Forensic Linguistics Programme (NFSU Gandhinagar, 2025); LPU Research Paper Writing & Mentorship FDPs (2025); IIT Madras NPTEL+ C–H Functionalization (2025); FIU USA Homeland Security & Drug Field Testing (2024).',
     'Credentials & Languages: UGC-JRF (2021), 5× UGC-NET (2018–2021), ANRF PM Early Career Technical Round Qualifier, SSB Bhopal Screened-In (CDS-I 2017), NPTEL Water Quality Certificate, INFORESCON 2017 Volunteer · Fluent in English, Hindi, Punjabi, Gujarati, Marwari; Intermediate Spanish; Basic Russian.',
-  ],
-  references: [
-    {
-      name: 'Dr. Munish Kumar Mishra',
-      role: 'Professor, Department of Forensic Science, SHUATS, Prayagraj, U.P.',
-      phone: '+91-9451093801',
-      email: 'munish.mishra@shiats.edu.in',
-    },
-    {
-      name: 'Dr. Lav Kesharwani',
-      role: 'Professor, Department of Forensic Science, SHUATS, Prayagraj, U.P.',
-      phone: '+91-9336862259',
-      email: 'lav.kesharwani@shiats.edu.in',
-    },
-    {
-      name: 'Dr. A. M. Khan',
-      role: 'Deputy Director (Retd.), State Forensic Science Laboratory, Lucknow, U.P.',
-      phone: '+91-9335645456',
-      email: 'dramkhan12@gmail.com',
-    },
-    {
-      name: 'Raj Kumar Mehta',
-      role: 'Assistant Director, Biology Division, Regional Forensic Science Laboratory, Bikaner, Rajasthan',
-      phone: '+91-9269065276',
-      email: 'rajkumarfsl98@gmail.com',
-    },
   ],
 }

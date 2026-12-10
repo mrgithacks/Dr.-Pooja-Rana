@@ -10,9 +10,7 @@ import {
   GraduationCap,
   Mail,
   MapPin,
-  Phone,
   Printer,
-  Users,
 } from 'lucide-react'
 import {
   ABOUT_IMAGE,
@@ -224,13 +222,6 @@ export function CVDossierView({ onBack, onOpenInquiry }: CVDossierViewProps) {
                 <Mail size={13} />
                 <span>{CONTACT_INFO.email}</span>
               </a>
-              <a
-                href={CONTACT_INFO.phoneHref}
-                className="inline-flex items-center gap-2 hover:text-white transition-colors"
-              >
-                <Phone size={13} />
-                <span>{CONTACT_INFO.phone}</span>
-              </a>
               <span className="inline-flex items-center gap-2">
                 <MapPin size={13} />
                 <span>{CONTACT_INFO.baseLocation}</span>
@@ -338,14 +329,9 @@ export function CVDossierView({ onBack, onOpenInquiry }: CVDossierViewProps) {
                     aria-hidden="true"
                     className="absolute -left-[25px] sm:-left-[33px] top-7 w-2.5 h-2.5 rounded-full bg-white print:bg-black"
                   />
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="font-mono text-[0.65rem] tracking-[0.2em] uppercase text-white/50 print:text-black/60">
-                      {edu.period}
-                    </span>
-                    <span className="font-mono text-[0.65rem] tracking-[0.16em] uppercase px-2.5 py-0.5 border border-white/25 print:border-black/30 text-white print:text-black">
-                      {edu.score}
-                    </span>
-                  </div>
+                  <span className="block font-mono text-[0.65rem] tracking-[0.2em] uppercase text-white/50 print:text-black/60">
+                    {edu.period}
+                  </span>
                   <h3 className="font-serif text-lg sm:text-xl text-white print:text-black">
                     {edu.degree}
                   </h3>
@@ -524,35 +510,6 @@ export function CVDossierView({ onBack, onOpenInquiry }: CVDossierViewProps) {
                   ))}
                 </div>
               </div>
-            </div>
-          </TimelineChapter>
-
-          {/* CHAPTER 06: Referees */}
-          <TimelineChapter
-            chapterCode="06 · REFERENCES"
-            title="Academic & Forensic Referees"
-            subtitle="Direct academic supervisors and state/regional forensic science laboratory directors."
-            icon={Users}
-          >
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              {CV_DOSSIER.references.map((ref, idx) => (
-                <motion.div
-                  key={ref.email}
-                  initial={{ opacity: 0, y: 14 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, amount: 0.2 }}
-                  transition={{ duration: 0.4, delay: idx * 0.06 }}
-                  className="border border-white/15 print:border-black/20 bg-[#050505] print:bg-white p-5 space-y-1.5"
-                >
-                  <h3 className="font-serif text-lg text-white print:text-black">{ref.name}</h3>
-                  <p className="font-sans font-light text-xs text-white/65 print:text-black/75 leading-relaxed">
-                    {ref.role}
-                  </p>
-                  <p className="font-mono text-[0.68rem] text-white/55 print:text-black/70 pt-1">
-                    {ref.email} · {ref.phone}
-                  </p>
-                </motion.div>
-              ))}
             </div>
           </TimelineChapter>
         </div>
